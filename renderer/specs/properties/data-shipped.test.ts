@@ -151,8 +151,13 @@ describe("translated text identifies one record", () => {
     expect(matchersResolvingElsewhere(lang)).toEqual([]);
   });
 
-  it.fails.each(["ru", "cmn-Hant", "ko", "ja", "de", "es", "pt", "fr", "th"])(
-    "COUNTEREXAMPLE: %s has item names that open another item or none",
+  it("opens every item by its Thai name", async () => {
+    await loadForLang("th");
+    expect(namesResolvingElsewhere("th")).toEqual([]);
+  });
+
+  it.fails.each(["ru", "cmn-Hant", "ko", "ja", "de", "es", "pt", "fr"])(
+    "COUNTEREXAMPLE: %s gives two items the same name",
     async (lang) => {
       await loadForLang(lang);
       expect(namesResolvingElsewhere(lang)).toEqual([]);

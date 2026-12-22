@@ -205,33 +205,32 @@ describe.each(LANGS)("parser names (%s)", (lang) => {
   });
 });
 
-describe("parser names: localized data the lookup cannot reach", () => {
-  it.fails(
-    "COUNTEREXAMPLE: es exceptional-gender base name 'Yelmo gladiatoria forjado con runas' is an unknown item",
-    async () => {
-      await loadLang("es");
-      const item = parse(
-        itemText(
-          nameplate(_$.RARITY_NORMAL, "Yelmo gladiatoria forjado con runas"),
-          [`${_$.ITEM_LEVEL}80`],
-        ),
-      );
-      expect(item.info.refName).toBe("Runeforged Gladiatorial Helm");
-    },
-  );
+describe("parser names: items with a second translated name", () => {
+  it("es base 'Yelmo gladiatoria forjado con runas' is recognised", async () => {
+    await loadLang("es");
+    const item = parse(
+      itemText(
+        nameplate(_$.RARITY_NORMAL, "Yelmo gladiatoria forjado con runas"),
+        [`${_$.ITEM_LEVEL}80`],
+      ),
+    );
+    expect(item.info.refName).toBe("Runeforged Gladiatorial Helm");
+  });
 
-  it.fails(
-    "COUNTEREXAMPLE: th gem name 'ระเบิดสะเก็ดกระดูก' (Bone Shrapnel) is an unknown item",
-    async () => {
-      await loadLang("th");
-      const item = parse(
-        itemText(nameplate(_$.RARITY_GEM, "ระเบิดสะเก็ดกระดูก"), [
-          `${_$.GEM_LEVEL}1`,
-        ]),
-      );
-      expect(item.info.refName).toBe("Bone Shrapnel");
-    },
-  );
+  it.each([
+    ["เร่งโต", "Accelerated Growth"],
+    ["ระเบิดสะเก็ดกระดูก", "Bone Shrapnel"],
+    ["หลุมอุกกาบาต", "Crater"],
+    ["ระเบิดพลังธาตุ", "Elemental Discharge"],
+    ["ปลดปล่อย", "Unleash"],
+    ["Unleash", "Unleash"],
+  ])("th gem %s is recognised as %s", async (name, refName) => {
+    await loadLang("th");
+    const item = parse(
+      itemText(nameplate(_$.RARITY_GEM, name), [`${_$.GEM_LEVEL}1`]),
+    );
+    expect(item.info.refName).toBe(refName);
+  });
 
   it.fails(
     "COUNTEREXAMPLE: fr unique 'Ricochefer' on Warden Bow (name shared with Protector Bow) fails to parse",
