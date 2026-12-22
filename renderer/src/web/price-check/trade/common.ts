@@ -120,7 +120,9 @@ function _adjustRateLimits(
         console.error(
           `Rate limit state on Server is greater by ${Math.abs(delta)}. Bursting to prevent rate limiting.`,
         );
-      for (let i = 0; i < Math.min(delta, limit.available); ++i) {
+      // wait() lowers limit.available
+      const missing = Math.min(delta, limit.available);
+      for (let i = 0; i < missing; ++i) {
         limit.wait();
       }
     } else if (delta < 0) {

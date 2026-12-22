@@ -121,21 +121,34 @@ describe("two overlapping trade searches", () => {
     }
   });
 
-  it.fails(
-    "COUNTEREXAMPLE: a failed older search hides the prices of the newer one",
-    async () => {
-      const result = await overlapTradeSearches(
-        [
-          { search: "new", stage: "list" },
-          { search: "new", stage: "rows" },
-          { search: "old", stage: "list" },
-        ],
-        { old: { list: "fail", rows: "ok" }, new: ALL_OK },
-      );
-      expect(result.shown).toEqual(["new"]);
-      expect(result.error).toBeNull();
-    },
-  );
+  it("keeps the prices of the newer search when the older one fails", async () => {
+    for (const order of ORDERS) {
+      for (const failing of ["list", "rows"] as const) {
+        const result = await overlapTradeSearches(order, {
+          old: { ...ALL_OK, [failing]: "fail" },
+          new: ALL_OK,
+        });
+        expect(result).toEqual({
+          error: null,
+          shown: ["new"],
+          searchId: "new",
+        });
+      }
+    }
+  });
+
+  it("keeps the prices of the newer search when the older one fails last", async () => {
+    const result = await overlapTradeSearches(
+      [
+        { search: "new", stage: "list" },
+        { search: "new", stage: "rows" },
+        { search: "old", stage: "list" },
+      ],
+      { old: { list: "fail", rows: "ok" }, new: ALL_OK },
+    );
+    expect(result.shown).toEqual(["new"]);
+    expect(result.error).toBeNull();
+  });
 });
 
 describe("two overlapping bulk searches", () => {
@@ -184,12 +197,37 @@ describe("two overlapping bulk searches", () => {
     },
   );
 
-  it.fails(
-    "COUNTEREXAMPLE: a failed older bulk search hides the newer result",
-    async () => {
-      expect(await overlap("new", "fail")).toEqual({
+  it.each(["old", "new"] as const)(
+    "keeps the newer result when the older search fails and the %s one ends first",
+    async (first) => {
+      expect(await overlap(first, "fail")).toEqual({
         error: null,
         shown: "new",
+      });
+    },
+  );
+
+  it.each(["ok", "fail"] as const)(
+    "is not touched by a late extra currency of the older search (%s)",
+    async (outcome) => {
+      const late = Promise.withResolvers<BulkSearch[]>();
+      vi.mocked(execBulkSearch)
+        .mockResolvedValueOnce(bulk("old").slice(0, 1))
+        .mockReturnValueOnce(late.promise)
+        .mockResolvedValueOnce(bulk("new"));
+      const api = useBulkApi();
+      await api.search(item, filtersFor("old"));
+      expect(api.result.value!.xchgExalted.listedLazy.value).toEqual([]);
+      await api.search(item, filtersFor("new"));
+
+      if (outcome === "ok") late.resolve(bulk("old").slice(1, 2));
+      else late.reject(new Error("old failed"));
+      await flush();
+
+      expect(api.error.value).toBeNull();
+      expect(api.result.value!.xchgStable.listed.value).toMatchObject({
+        queryId: "new",
+        total: 1,
       });
     },
   );

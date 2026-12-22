@@ -67,16 +67,28 @@ describe("RateLimiter", () => {
     );
   });
 
-  it.fails(
-    "COUNTEREXAMPLE: requests made in a browser are only partly counted",
-    () => {
-      AppConfig<PriceCheckWidget>("price-check")!.apiLatencySeconds = 2;
-      const limits = new Set<RateLimiter>();
-      adjustRateLimits(limits, reply(5, 10, 1));
-      adjustRateLimits(limits, reply(5, 10, 5));
-      expect([...limits].map((limit) => limit.available)).toEqual([0]);
-    },
-  );
+  it("counts every request the server reports, also those made in a browser", async () => {
+    AppConfig<PriceCheckWidget>("price-check")!.apiLatencySeconds = 2;
+    await fc.assert(
+      fc.property(
+        fc.integer({ min: 1, max: 30 }),
+        fc.array(fc.nat({ max: 30 }), { minLength: 1, maxLength: 6 }),
+        (max, reports) => {
+          const limits = new Set<RateLimiter>();
+          let highest = 0;
+          for (const report of reports) {
+            const used = Math.min(report, max);
+            highest = Math.max(highest, used);
+            adjustRateLimits(limits, reply(max, 10, used));
+            expect([...limits].map((limit) => limit.stack.length)).toEqual([
+              highest,
+            ]);
+          }
+        },
+      ),
+      { seed: 22, numRuns: 300 },
+    );
+  });
 });
 
 describe("Cache", () => {
