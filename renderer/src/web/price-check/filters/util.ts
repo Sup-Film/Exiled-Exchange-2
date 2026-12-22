@@ -8,9 +8,18 @@ function decimalPlaces(value: number, dp: number | boolean): number {
   }
 }
 
+function roundWith(
+  method: (value: number) => number,
+  value: number,
+  places: number,
+): number {
+  const rounding = Math.pow(10, places);
+  // 5.1 * 100 is 509.99999999999994, drop that noise before rounding
+  return method(Number((value * rounding).toPrecision(12))) / rounding;
+}
+
 export function roundRoll(value: number, dp: boolean) {
-  const rounding = Math.pow(10, decimalPlaces(value, dp));
-  return Math.trunc(value * rounding) / rounding;
+  return roundWith(Math.trunc, value, decimalPlaces(value, dp));
 }
 
 /**
@@ -29,8 +38,7 @@ export function percentRoll(
   dp: number | boolean = false,
 ): number {
   const res = value + (Math.abs(value) * percent) / 100;
-  const rounding = Math.pow(10, decimalPlaces(value, dp));
-  return method((res + Number.EPSILON) * rounding) / rounding;
+  return roundWith(method, res, decimalPlaces(value, dp));
 }
 
 /**
@@ -51,6 +59,5 @@ export function percentRollDelta(
   dp: number | boolean = false,
 ): number {
   const res = value + (delta * p) / 100;
-  const rounding = Math.pow(10, decimalPlaces(value, dp));
-  return method((res + Number.EPSILON) * rounding) / rounding;
+  return roundWith(method, res, decimalPlaces(value, dp));
 }

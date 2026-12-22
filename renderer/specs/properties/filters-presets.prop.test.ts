@@ -345,10 +345,7 @@ describe("values of single stats", () => {
   it("keeps the hundredths of a weapon's critical hit chance and credits its modifier", async () => {
     await fc.assert(
       fc.property(
-        // values that float truncation shifts are the counterexample below
-        fc
-          .integer({ min: 500, max: 999 })
-          .filter((n) => Math.trunc((n / 100) * 100) === n),
+        fc.integer({ min: 500, max: 999 }),
         fc.integer({ min: 101, max: 449 }),
         (totalCrit, flatCrit) => {
           const crit = totalCrit / 100;
@@ -366,13 +363,10 @@ describe("values of single stats", () => {
     );
   });
 
-  it.fails(
-    "COUNTEREXAMPLE: a weapon with 5.10% critical hit chance shows and searches 5.09%",
-    () => {
-      const { item, preset, filter } = critCheck(5.1, 1.01, 0);
-      expect([filter.roll!.value, critMin(preset, item)]).toEqual([5.1, 5.1]);
-    },
-  );
+  it("shows and searches 5.1% for a weapon with 5.10% critical hit chance", () => {
+    const { item, preset, filter } = critCheck(5.1, 1.01, 0);
+    expect([filter.roll!.value, critMin(preset, item)]).toEqual([5.1, 5.1]);
+  });
 
   it("offers each element of a weapon's elemental damage under its own key", async () => {
     await fc.assert(

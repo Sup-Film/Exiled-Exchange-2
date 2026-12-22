@@ -1,9 +1,9 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { calcFlat, calcIncreased } from "@/parser/calc-q20";
-import { percentRoll } from "@/web/price-check/filters/util";
+import { percentRoll, roundRoll } from "@/web/price-check/filters/util";
 
-const roll = fc.integer({ min: 2, max: 5000 });
+const roll = fc.integer({ min: 1, max: 5000 });
 const percent = fc.integer({ min: 0, max: 100 });
 
 describe("search range around a roll", () => {
@@ -22,15 +22,20 @@ describe("search range around a roll", () => {
     );
   });
 
-  it("keeps the roll itself at 0% for every whole roll from 2 to 5000", () => {
-    for (let value = 2; value <= 5000; value++) {
+  it("keeps the roll itself at 0% for every whole roll from 1 to 5000", () => {
+    for (let value = 1; value <= 5000; value++) {
       expect(percentRoll(value, 0, Math.floor)).toBe(value);
       expect(percentRoll(value, 0, Math.ceil)).toBe(value);
     }
   });
 
-  it.fails("COUNTEREXAMPLE: a roll of 1 at 0% becomes a maximum of 2", () => {
-    expect(percentRoll(1, 0, Math.ceil)).toBe(1);
+  it("keeps every roll from 0.01 to 99.99 with two decimals", () => {
+    for (let hundredths = 1; hundredths < 10_000; hundredths++) {
+      const value = hundredths / 100;
+      expect(percentRoll(value, 0, Math.floor, 2)).toBe(value);
+      expect(percentRoll(value, 0, Math.ceil, 2)).toBe(value);
+      if (value < 2.3) expect(roundRoll(value, true)).toBe(value);
+    }
   });
 });
 
