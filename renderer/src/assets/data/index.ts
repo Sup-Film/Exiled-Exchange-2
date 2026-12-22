@@ -339,6 +339,7 @@ export async function init(lang: string) {
   ).json();
 
   await loadForLang(lang);
+  installTradeLookups();
 
   let failed = false;
   const missing = [];
@@ -366,7 +367,6 @@ export async function loadForLang(lang: string) {
   await loadItems(lang);
   await loadStats(lang);
   loadUltraLateItems();
-  await loadTradeData();
 }
 
 export function loadUltraLateItems() {
@@ -560,13 +560,8 @@ function groupAugments(augmentList: BaseType[]): AugmentGroup<BaseType> {
   return grouped;
 }
 
-async function loadTradeData() {
+function installTradeLookups() {
   const trade = useTradeData();
-  await trade.load(true);
-  if (trade.error.value) {
-    console.error("Failed to load trade data:", trade.error.value);
-    return;
-  }
 
   TRADE_ITEM_BY_REF = function (
     itemQuery: {
@@ -661,6 +656,13 @@ async function loadTradeData() {
       [x: string]: string[];
     };
   };
+
+  // not awaited: a slow download must not delay mounting the app
+  trade.load(true).then(() => {
+    if (trade.error.value) {
+      console.error("Failed to load trade data:", trade.error.value);
+    }
+  });
 }
 
 // Disable since this is export for tests

@@ -173,13 +173,10 @@ import { AppConfig } from "@/web/Config";
 import { ItemFilters } from "../filters/interfaces";
 import { ParsedItem } from "@/parser";
 import { PriceCheckWidget } from "@/web/overlay/interfaces";
-import { artificialSlowdown } from "./artificial-slowdown";
 import OnlineFilter from "./OnlineFilter.vue";
 import TradeLinks from "./TradeLinks.vue";
 import { Host } from "@/web/background/IPC";
 import { useBulkApi } from "./bulk-api";
-
-const slowdown = artificialSlowdown(900);
 
 export default defineComponent({
   components: { OnlineFilter, TradeLinks, UiErrorBox },
@@ -206,17 +203,9 @@ export default defineComponent({
       widget.value.coreCurrency === "exalted" ? "xchgExalted" : "xchgChaos",
     );
 
-    watch(
-      () => props.item,
-      (item) => {
-        slowdown.reset(item);
-      },
-      { immediate: true },
-    );
-
     const selectedResults = computed(() => {
       const arr = Array(8);
-      if (!slowdown.isReady.value || !result.value) return arr;
+      if (!result.value) return arr;
 
       const listed = result.value[selectedCurr.value].listedLazy.value;
       arr.splice(0, listed.length, ...listed);
