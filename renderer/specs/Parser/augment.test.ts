@@ -230,14 +230,14 @@ describe("determineAugments", () => {
   });
 });
 
-describe("BFS", () => {
+describe("findAugmentValues", () => {
   beforeEach(async () => {
     setupTests();
     await init("en");
   });
 
   it("should return valid combination", () => {
-    const result = __testExports.modifiedBfs(36, [], [14, 16, 18, 20]);
+    const result = __testExports.findAugmentValues(36, [14, 16, 18, 20]);
 
     expect(result).toEqual([18, 18]);
   });
@@ -245,29 +245,32 @@ describe("BFS", () => {
   it.each([
     [40, [14, 16, 18, 20], [20, 20]],
     [20, [14, 16, 18, 20], [20]],
-    [19, [14, 16, 18, 20], null],
+    [19, [14, 16, 18, 20], []],
     [15, [5, 7.5, 10], [7.5, 7.5]],
     [34, [14, 16, 18], [18, 16]],
     [10, [10], [10]],
-    [10, [], null],
+    [10, [], []],
     [40, [10, 20, 30], [20, 20]],
+    [45, [15, 12, 9, 6], [15, 15, 15]],
+    [140, [35, 30, 25, 21, 20, 18, 15, 12], [35, 35, 35, 35]],
+    [2.1, [0.7, 0.5], [0.7, 0.7, 0.7]],
   ])(
     "%#. should return valid combination for %o and %o",
     (target, options, expected) => {
-      const result = __testExports.modifiedBfs(target, [], options);
+      const result = __testExports.findAugmentValues(target, options);
 
       expect(result).toEqual(expected);
     },
   );
 
   it("should not infinite loop", () => {
-    const result = __testExports.modifiedBfs(100, [], Array(100).fill(0));
+    const result = __testExports.findAugmentValues(100, Array(100).fill(0));
 
     expect(result).toHaveLength(0);
   }, 50);
 
   it("should not infinite loop2", () => {
-    const result = __testExports.modifiedBfs(15.5, [], Array(4).fill(1));
+    const result = __testExports.findAugmentValues(15.5, Array(4).fill(1));
 
     expect(result).toHaveLength(0);
   }, 50);

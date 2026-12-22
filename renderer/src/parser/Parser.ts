@@ -746,37 +746,6 @@ function parseTalismanTier(section: string[], item: ParsedItem) {
   return "SECTION_SKIPPED";
 }
 
-// disabling cause of https://github.com/Kvan7/Exiled-Exchange-2/issues/954
-// will come back if vaal gems are added later, will need to be reworked completely
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-function parseVaalGemName(section: string[], item: ParserState) {
-  performance.mark("parseVaalGemName");
-  if (item.category !== ItemCategory.Gem) return "PARSER_SKIPPED";
-
-  // TODO blocked by https://www.pathofexile.com/forum/view-thread/3231236
-  if (section.length === 1) {
-    let gemName: string | undefined;
-    if (ITEM_BY_REF("GEM", section[0])) {
-      gemName = section[0];
-    } else if (ITEM_BY_TRANSLATED("GEM", section[0])) {
-      gemName = section[0];
-    }
-    if (gemName) {
-      let gemItem = ITEM_BY_REF("GEM", gemName);
-      if (!gemItem || !gemItem.length) {
-        gemItem = ITEM_BY_TRANSLATED("GEM", gemName);
-      }
-      if (!gemItem || !gemItem.length) {
-        return "SECTION_SKIPPED";
-      }
-
-      item.name = gemItem![0].refName;
-      return "SECTION_PARSED";
-    }
-  }
-  return "SECTION_SKIPPED";
-}
-
 function parseGem(section: string[], item: ParsedItem) {
   performance.mark("parseGem");
   if (
@@ -1874,18 +1843,6 @@ export function parseStatsFromMod(
       continue;
     }
 
-    // const validTradeIds = parsedStat?.stat.trade.ids[
-    //   modifier.info.type
-    // ]?.filter((id) =>
-    //   TRADE_STAT_BY_STAT_ID(
-    //     id +
-    //       (parsedStat.stat.trade.option
-    //         ? "|" + parsedStat.translation.value
-    //         : ""),
-    //   ),
-    // );
-
-    // if (parsedStat && validTradeIds && validTradeIds.length) {
     if (parsedStat) {
       // keep augment basetype on the stat
       if (modifier.info.type === ModifierType.AddedAugment) {
@@ -2109,47 +2066,48 @@ export function isArmourOrWeaponOrCaster(
   }
 }
 
-function modifiedBfs(
-  remaining: number,
-  combo: number[],
-  available: number[],
-): number[] | null {
-  if (remaining === 0) return [...combo];
-  if (combo.length >= 7 || available.length > 8) return [];
+const MAX_AUGMENTS = 7;
+const SUM_TOLERANCE = 1e-6;
 
-  let best: number[] | null = null;
-  for (const augValue of available) {
-    if (augValue > remaining) {
-      // overflow
-      continue;
-    }
-    combo.push(augValue);
-    const result = modifiedBfs(remaining - augValue, combo, available);
-    combo.pop();
-    if (result) {
-      if (!best || result.length < best.length) {
-        best = result;
-      } else if (result.length === best.length) {
-        const resultMax = Math.max(
-          ...result.map((v) => result.filter((x) => x === v).length),
-        );
-        const bestMax = Math.max(
-          ...best.map((v) => best!.filter((x) => x === v).length),
-        );
-        if (resultMax > bestMax) {
-          best = result;
-        } else if (resultMax === bestMax) {
-          const resultSet = new Set(result);
-          const bestSet = new Set(best);
-          if (resultSet.size < bestSet.size) {
-            // use one with more duplicates
-            best = result;
-          }
-        }
+/** Fewest values that add up to `total`, then the most repeated value, then the fewest distinct values. */
+function findAugmentValues(total: number, available: number[]): number[] {
+  const values = [...new Set(available)]
+    .filter((v) => v > 0)
+    .toSorted((a, b) => b - a);
+  const combo: number[] = [];
+  let best: { combo: number[]; repeats: number; distinct: number } | undefined;
+
+  const visit = (start: number, left: number, remaining: number) => {
+    if (left === 0) {
+      if (Math.abs(remaining) > SUM_TOLERANCE) return;
+      const repeats = Math.max(
+        ...combo.map((v) => combo.filter((x) => x === v).length),
+      );
+      const distinct = new Set(combo).size;
+      if (
+        !best ||
+        repeats > best.repeats ||
+        (repeats === best.repeats && distinct < best.distinct)
+      ) {
+        best = { combo: [...combo], repeats, distinct };
       }
+      return;
     }
+    for (let i = start; i < values.length; i++) {
+      // sorted descending, so every later value is too small as well
+      if (values[i] * left < remaining - SUM_TOLERANCE) return;
+      if (values[i] > remaining + SUM_TOLERANCE) continue;
+      combo.push(values[i]);
+      visit(i, left - 1, remaining - values[i]);
+      combo.pop();
+    }
+  };
+
+  for (let count = 1; count <= MAX_AUGMENTS; count++) {
+    visit(0, count, total);
+    if (best) return best.combo;
   }
-  return best?.toSorted((a, b) => b - a) ?? null;
+  return [];
 }
 
 function determineAugments(
@@ -2220,9 +2178,10 @@ function determineAugments(
     })
     .toSorted((a, b) => b - a);
 
-  // BFS to find all combinations with minimum count
-  const likelyValues =
-    modifiedBfs(augmentAppliedValue[0], [], availableAugmentValues) ?? [];
+  const likelyValues = findAugmentValues(
+    augmentAppliedValue[0],
+    availableAugmentValues,
+  );
 
   return likelyValues.map((v) => {
     const augment = possibleAugments.find(
@@ -2262,7 +2221,7 @@ export const __testExports = {
   parseUnidentified,
   parseTrials,
   determineAugments,
-  modifiedBfs,
+  findAugmentValues,
   parseAugmentSockets,
   applyAugmentSockets,
 };
