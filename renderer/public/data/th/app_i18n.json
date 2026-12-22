@@ -360,7 +360,9 @@
   },
   "settings": {
     "title": "ตั้งค่า - Exiled Exchange 2",
-    "language": "ภาษา",
+    "language": "ภาษาในเกม",
+    "app_language": "ภาษาเมนูของแอป",
+    "app_language_same": "เหมือนกับในเกม",
     "private_league": "หรือลีกส่วนตัว",
     "account_name": "ชื่อบัญชี",
     "last_char_name": "ชื่อตัวละครล่าสุด",

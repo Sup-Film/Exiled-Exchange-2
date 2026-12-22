@@ -359,7 +359,9 @@
   },
   "settings": {
     "title": "Settings - Exiled Exchange 2",
-    "language": "Language",
+    "language": "Game language",
+    "app_language": "App menu language",
+    "app_language_same": "Same as game",
     "private_league": "or Private League",
     "account_name": "Account name",
     "last_char_name": "Last character name",

@@ -147,6 +147,8 @@ export interface Config {
   stashScroll: boolean;
   language:
     "en" | "ru" | "cmn-Hant" | "ko" | "ja" | "de" | "es" | "pt" | "fr" | "th";
+  // language of the app's own menus, follows `language` (the game's) when unset
+  appLanguage?: Config["language"];
   preferredTradeSite: "default" | "www";
   realm: "pc-ggg" | "pc-garena";
   widgets: widget.Widget[];

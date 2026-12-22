@@ -3,16 +3,18 @@
     <div class="mb-4">
       <div class="mb-1 flex-1">{{ t(":language") }}</div>
       <select v-model="language" class="w-24 rounded bg-gray-700 p-1">
-        <option value="en">English</option>
-        <option value="ru">Русский</option>
-        <option value="cmn-Hant">正體中文</option>
-        <option value="ko">한국어</option>
-        <option value="ja">日本語</option>
-        <option value="de">Deutsch</option>
-        <option value="es">Español</option>
-        <option value="pt">Português (Brasil)</option>
-        <option value="fr">Français</option>
-        <option value="th">ไทย</option>
+        <option v-for="{ id, name } in LANGUAGES" :key="id" :value="id">
+          {{ name }}
+        </option>
+      </select>
+    </div>
+    <div class="mb-4">
+      <div class="mb-1 flex-1">{{ t(":app_language") }}</div>
+      <select v-model="appLanguage" class="rounded bg-gray-700 p-1">
+        <option :value="undefined">{{ t(":app_language_same") }}</option>
+        <option v-for="{ id, name } in LANGUAGES" :key="id" :value="id">
+          {{ name }}
+        </option>
       </select>
     </div>
     <div class="mb-4" v-if="language !== 'en'">
@@ -131,7 +133,20 @@ import { useI18nNs } from "@/web/i18n";
 import UiRadio from "@/web/ui/UiRadio.vue";
 import UiCheckbox from "@/web/ui/UiCheckbox.vue";
 import { configModelValue, configProp } from "./utils";
-import { AppConfig } from "@/web/Config";
+import { AppConfig, type Config } from "@/web/Config";
+
+const LANGUAGES: Array<{ id: Config["language"]; name: string }> = [
+  { id: "en", name: "English" },
+  { id: "ru", name: "Русский" },
+  { id: "cmn-Hant", name: "正體中文" },
+  { id: "ko", name: "한국어" },
+  { id: "ja", name: "日本語" },
+  { id: "de", name: "Deutsch" },
+  { id: "es", name: "Español" },
+  { id: "pt", name: "Português (Brasil)" },
+  { id: "fr", name: "Français" },
+  { id: "th", name: "ไทย" },
+];
 
 export default defineComponent({
   name: "settings.general",
@@ -175,6 +190,7 @@ export default defineComponent({
 
     return {
       t,
+      LANGUAGES,
       fontSize: configModelValue(() => props.config, "fontSize"),
       overlayBackgroundClose: configModelValue(
         () => props.config,
@@ -196,6 +212,15 @@ export default defineComponent({
           if (value !== "cmn-Hant") {
             props.config.realm = "pc-ggg";
           }
+        },
+      }),
+      appLanguage: computed<typeof props.config.appLanguage>({
+        get() {
+          return props.config.appLanguage;
+        },
+        set(value) {
+          props.config.appLanguage = value;
+          AppConfig().appLanguage = value;
         },
       }),
       tradeUrl: computed(() => {
