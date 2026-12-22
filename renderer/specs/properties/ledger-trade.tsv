@@ -1,0 +1,94 @@
+hash	bug	status	test title or reason	mutation tried + result
+9be2889d	searching a unique heist contract used base type instead of name	code-gone	the removed branch handled HeistContract, a PoE1 category PoE2 data has no uniques for; unique name+base search is still covered by 'searches a unique item by its name and base type' (removing query.name: red)	-
+b8e5010c	build moved to Vite, Tailwind updated	not-a-bug	tooling change, no behaviour to assert	-
+cf7b8c25	stats with no better/worse direction got a +-% range instead of the exact value	property	filters-presets.prop.test.ts > asks for the exact number of a stat that is not better higher or lower	drop the NotComparable branch: red
+8ed0a8c4	gem names overflowed their box	not-testable	fix is only in a .vue template/script; renderer vitest has no Vue SFC plugin, jsdom or @vue/test-utils	-
+8c15b10b	vue defineProps compiler workaround	not-testable	fix is only in a .vue template/script; renderer vitest has no Vue SFC plugin, jsdom or @vue/test-utils	-
+830b6e25	unsupported modifiers on unique maps were listed	not-testable	fix is only in a .vue template/script; renderer vitest has no Vue SFC plugin, jsdom or @vue/test-utils	-
+d64b1d0e	empty-modifier choice showed untranslated text	not-testable	fix is only in a .vue template/script; renderer vitest has no Vue SFC plugin, jsdom or @vue/test-utils (plus i18n strings)	-
+ffccdb2f	augment table keyed by localized name, so saved English names failed in other languages	property	filters-data.prop.test.ts > are looked up by their English name whatever the game language	key AUGMENT_DATA_BY_AUGMENT by name instead of refName: red
+25f10c19	charm slot search used a % range and asked for fewer slots	property	filters-presets.prop.test.ts > asks for every charm slot a belt has, whatever the search range	break the 'Has # Charm Slot' exemption: red
+b0ceb4ef	merchant (instant buyout) listings were marked at random	property	trade-results.prop.test.ts > marks a listing as instant buyout exactly when it carries a fee	random isInstantBuyout: red
+25d77755	online filter choices did not map to the trade status option	property	filters-request.prop.test.ts > carries the chosen listing type, currency, age and collapsing into the query	hard-code status.option: red
+3824acba	anointment oil names did not match the items in the game data	property	filters-item.prop.test.ts > asks for the option of each anointment the game data knows	restore one 'Distilled' oil name: red
+be1b41a4	weapons and armour got no quality filter	property	filters-item.prop.test.ts > asks for quality only where it matters for the price	remove WEAPON from the useful-quality set: red
+75ae1100	anointment oil names not present in data crashed the check	property	filters-item.prop.test.ts > asks for the option of each anointment the game data knows	name an oil the data does not have: red
+67ec519f	quality filter shown for ordinary 20% gear	property	filters-item.prop.test.ts > asks for quality only where it matters for the price	quality > 20 back to >= 20: red
+f927c63b	sanctified items excluded corrupted listings and could not be searched as sanctified	property	filters-item.prop.test.ts > excludes corrupted, sanctified and mirrored listings only for items that are not	drop the sanctified condition on corrupted.option: red
+c823c28a	pseudo totals missing from searches	property	filters-pseudo.prop.test.ts > totals chaos resistance from every line that grants it	stop the chaos rule contributing: red
+f3497619	weighted-sum search removed	not-a-bug	feature removal (upstream chose to drop weighted groups), no behaviour left to protect	-
+779f8109	pseudo totals missing from searches unless a setting was on	property	filters-pseudo.prop.test.ts > totals elemental resistance per element granted, never counting chaos	skip filterPseudo for non-uniques: red
+cba5ba0b	chaos resistance counted toward total elemental resistance	property	filters-pseudo.prop.test.ts > totals elemental resistance per element granted, never counting chaos	give the chaos rule an element: red
+6c014da8	relic sanctum modifiers never reached the request	property	filters-presets.prop.test.ts > asks for the sanctum modifiers of a relic	drop Sanctum from kept modifier types: red
+64330bee	charm slot exemption used the wrong stat ref	property	filters-presets.prop.test.ts > asks for every charm slot a belt has, whatever the search range	ref back to 'Has # Charm Slots': red
+4f542e86	a gem traded as currency (Uruk's Smelting) was searched as a gem	property	trade-listing.prop.test.ts > searches a gem that carries a trade tag as currency, not by gem level	drop '&& !tradeTag(item)' (no shipped gem has a tag now, so the test adds one to the record; the getDetailsId half was superseded by 580df2aa): red
+56c66394	totals coming from an enchant were hidden on uniques	property	filters-presets.prop.test.ts > keeps totals that come from an enchant visible on a unique	remove the enchant exception: red
+c937dcd5	pseudo life/mana added half a point per Strength/Intelligence instead of 2	property	filters-pseudo.prop.test.ts > adds two life per Strength and two mana per Intelligence	multiplier back to 5/10: red
+22f7e93f	crit filter did not credit the flat crit modifier (no tier shown)	property	filters-presets.prop.test.ts > keeps the hundredths of a weapon's critical hit chance and credits its modifier	restore '+#%' ref: red
+61b9967b	spear item level capped at 81	property	filters-item.prop.test.ts > caps the item level at 81 for wands and staves and at 82 elsewhere	add Spear: 81 back: red
+eb7227af	open modifier slots miscounted	property	filters-presets.prop.test.ts > asks for exactly as many open slots as the item has left	prefix count computed from suffixes (the choice-list half is .vue): red
+ecd84efa	bulk exchange search (chaos added): request and offer order	property	trade-listing.prop.test.ts > asks for the item's trade tag, the stock wanted and shows offers cheapest first	sort by amount paid instead of unit price: red
+3dfb59c7	tablets and jewels offered three empty affixes per side	property	filters-presets.prop.test.ts > asks for exactly as many open slots as the item has left	base slots 2 back to 3: red
+73bc04d6	tablets showed up to 6 open modifiers	property	filters-presets.prop.test.ts > asks for exactly as many open slots as the item has left	compare total against 6: red
+eaff4d1f	waystones excluded corrupted listings	property	filters-item.prop.test.ts > never restricts corruption for waystones, and does for uncorrupted tablets	exempt Tablet instead of Map: red
+b351af76	unidentified unique tablet broke the price check	code-gone	the tablet-only branch in createFilters no longer exists; unidentified items of every kind are still covered by 'presets an unidentified item of any kind and searches unidentified ones' (skip the filter for tablets: red)	-
+1a48125c	unique items with veiled modifiers did not search for them	property	filters-item.prop.test.ts > searches a unique with unrevealed modifiers for that many unrevealed modifiers	veiled filter disabled by default: red
+a31d593b	several veiled modifiers searched as one	property	filters-item.prop.test.ts > searches a unique with unrevealed modifiers for that many unrevealed modifiers	never send the unrevealed count: red
+ea807d79	fractured tier badge used the wrong style	not-testable	fix is only in a .vue template/script; renderer vitest has no Vue SFC plugin, jsdom or @vue/test-utils	-
+6725efda	base-item preset auto-selected explicit mods of fractured items and tablet implicits	property	filters-presets.prop.test.ts > selects only the fractured modifier of a fractured base	remove the fractured skip (tablet half: red via 'selects every explicit modifier of a tablet and never its implicit'): red
+8ca8a0ce	sceptre granted skill missing from the exact preset	property	filters-presets.prop.test.ts > asks for the skill a sceptre grants at its level	drop Skill from kept modifier types: red
+1183ddd9	historical client log parsing added	not-a-bug	feature in main/ and the client-log module, outside price check; covered by specs/web/client-log.test.ts	-
+a43c8229	remember the chosen listing type	not-a-bug	feature; the value reaching the request is covered by 'carries the chosen listing type, currency, age and collapsing into the query'	-
+802b0a75	runic ward filter existed but was not sent	property	filters-request.prop.test.ts > sends an equipment property minimum exactly when its filter is enabled	remove the item.runic_ward case: red
+fc2ee754	modifiers of unique tablets could not be ticked	property	filters-presets.prop.test.ts > lists the uses and modifiers of a unique tablet	route unique tablets to the exact preset: red
+2ed08fe8	no 'total to all elemental resistances' pseudo	property	filters-pseudo.prop.test.ts > totals resistance to all elements as the lowest of the three elements	empty the to_all_res rule: red
+474f9b5c	Runemastered unique implicits not marked as variants	property	filters-presets.prop.test.ts > marks an implicit a Runemastered unique does not always have as a variant	disable the Runemastered branch: red
+af0b9fa9	crafted modifiers dropped from the exact preset	property	filters-presets.prop.test.ts > offers desecrated and crafted modifiers under their own stat ids	drop Crafted from kept modifier types: red
+59a31fba	adding runic ward shifted the elemental-damage keys	property	filters-presets.prop.test.ts > offers each element of a weapon's elemental damage under its own key	shift INTERNAL_TRADE_IDS by one: red
+c4a3b264	Mageblood preset mutated item stats and looped forever	property	filters-request.prop.test.ts > builds Mageblood presets without touching the item's stat sources	mutate the mod instead of a copy: red
+1631ee20	crit chance lost its hundredths	property	filters-presets.prop.test.ts > keeps the hundredths of a weapon's critical hit chance and credits its modifier	dp 2 back to true: red
+9cca3261	charms searched by category instead of base type	property	filters-item.prop.test.ts > searches a charm by its base type, not by the charm category	enable category search for charms: red
+14591e3d	corrupted 5-mod tablets had no explicit filters	property	filters-presets.prop.test.ts > selects every explicit modifier of a tablet and never its implicit	require fewer than 5 mods for rare explicits: red
+be294a96	socket-bound augments counted as usable sockets	property	filters-item.prop.test.ts > asks for the augment sockets a buyer can still use, not socket-bound ones	available back to current: red
+d8feb9d9	reload button pushed off screen by a long unknown modifier	not-testable	fix is only in a .vue template/script; renderer vitest has no Vue SFC plugin, jsdom or @vue/test-utils	-
+01e99e81	collapse-by-account fetched past the result list	property	trade-listing.prop.test.ts > are fetched in order, without repeats, at most 100 and never past the list	bound by total instead of result.length: red
+770eafd5	flag-type stat sent a value	code-gone	the PoE1 stat-id override this added is commented out in tradeIdToQuery; no live code left	-
+c417fb83	Delve stat sent the wrong sign	code-gone	the PoE1 stat-id override this added is commented out in tradeIdToQuery; no live code left	-
+b4d10a7b	trade button shown only after the request	not-testable	fix is only in a .vue template/script; renderer vitest has no Vue SFC plugin, jsdom or @vue/test-utils	-
+f9af5a73	flag-type stat override (#677)	code-gone	the PoE1 stat-id override this added is commented out in tradeIdToQuery; no live code left	-
+aaaeb12b	large merge commit	not-a-bug	bulk project change, no identifiable bug	-
+5dc77465	item level for items that state it as a property showed the ilvl field	property	trade-results.prop.test.ts > shows the item level the properties state, else the ilvl field	always use ilvl: red
+9d23f18e	Essence 'Cannot be Poisoned' sent a value	code-gone	the PoE1 stat-id override this added is commented out in tradeIdToQuery; no live code left	-
+066364e9	switch from trade to trade2	not-a-bug	port to PoE2, not a bug fix	-
+85488705	every search also called a third-party host	property	trade-results.prop.test.ts > asks only the search endpoint for a search	add a proxy call to another host: red
+c89e4f68	option stats sent without their option id (time-lost jewel ranges)	property	filters-item.prop.test.ts > sends which skill a '+# to Level of all X Skills' modifier is for	do not append |option: red
+361d51d6	useTradeApi moved out of the component	not-a-bug	refactor; specs/web/useTradeApi.test.ts plus trade-listing cover the moved code	-
+4b11874a	desecrated mods missing from listed items	property	trade-results.prop.test.ts > shows every modifier line of every block, in either wire format	drop desecrated block: red
+cb12d4ca	logbook area level not sent	property	filters-item.prop.test.ts > searches an expedition logbook of at least its area level	disable area_level: red
+a6f6eb1d	price-fixed listings not marked	not-testable	fix is only in a .vue template/script; renderer vitest has no Vue SFC plugin, jsdom or @vue/test-utils	-
+5ac3c8bd	quality column shown when the quality filter was off	not-testable	fix is only in a .vue template/script; renderer vitest has no Vue SFC plugin, jsdom or @vue/test-utils	-
+78ae83d2	unknown price normalized to 0 instead of nothing	property	trade-prices.prop.test.ts > gives no price for a currency poe.ninja does not list	return '0': red
+5b96e7dd	divine-sized price labelled 'ex'	property	trade-prices.prop.test.ts > states the listed value in the named currency, divines from about one divine up	always label with the core currency: red
+c2d85a74	abyss tablet uses not searched	property	filters-pseudo.prop.test.ts > searches the remaining uses of a tablet for each use-counting implicit	remove the abyss entry: red
+b8933967	fractured mods missing from listed items	property	trade-results.prop.test.ts > shows every modifier line of every block, in either wire format	drop fractured block: red
+8bffe159	tooltip spawned extra app instances	not-testable	fix is only in a .vue template/script; renderer vitest has no Vue SFC plugin, jsdom or @vue/test-utils	-
+9132d605	mutated mods missing from listed items	property	trade-results.prop.test.ts > shows every modifier line of every block, in either wire format	drop mutated block (state tags half: red via 'tags the states the item is in'): red
+846016fc	desecrated tooltip styling	not-testable	fix is only in a .vue template/script; renderer vitest has no Vue SFC plugin, jsdom or @vue/test-utils	-
+85c556c8	tooltip performance	not-testable	fix is only in a .vue template/script; renderer vitest has no Vue SFC plugin, jsdom or @vue/test-utils	-
+a047585e	tooltip performance	not-testable	fix is only in a .vue template/script; renderer vitest has no Vue SFC plugin, jsdom or @vue/test-utils	-
+cf12a389	granted skills missing from listed items	property	trade-results.prop.test.ts > shows each granted skill with its level	return no grantSkill lines: red
+d36e08c8	other tooltips/popover behaviour	not-testable	fix is only in a .vue template/script; renderer vitest has no Vue SFC plugin, jsdom or @vue/test-utils	-
+f9063fa4	crash when socketed items had no gem sockets	property	trade-results.prop.test.ts > counts gem sockets from the item or what is socketed in it, if anything	remove the ?. on [0]: red
+1c36573f	crafted mods missing from listed items	property	trade-results.prop.test.ts > shows every modifier line of every block, in either wire format	drop crafted block (data level only: TooltipItem.vue never renders craftedMods, see finding): red
+59700c7e	veiled lines missing from listed items	property	trade-results.prop.test.ts > shows one unrevealed line for each veiled modifier	wrong prefix test: red
+d923d344	trade site changed modifier lines to objects and the list broke	property	trade-results.prop.test.ts > shows every modifier line of every block, in either wire format	treat every line as a string: red
+5e70bfe4	crash when a modifier object had no mods array	property	trade-results.prop.test.ts > shows every modifier line of every block, in either wire format	require mods: red
+f5d2a614	results cached for hours with long rate-limit windows	property	trade-results.prop.test.ts > repeats a search from cache for five minutes, whatever the rate limit window	TTL from the limit window: red
+3a33b2b4	settings radios for the online filter	not-testable	fix is only in a .vue template/script; renderer vitest has no Vue SFC plugin, jsdom or @vue/test-utils; listing type reaching the request is covered by 'carries the chosen listing type...'	-
+97c36d2d	app start waited for the trade data download	property	filters-data.prop.test.ts > is ready while the trade site has not answered	await trade.load in init (hook times out): red
+07feadd8	item search parsed every line before filtering	property	filters-data.prop.test.ts > finds exactly the item records that contain every search term	andIncludes every -> some: red
+988c9433	tests passing again	not-a-bug	test/workspace maintenance; the src change is a type comment	-
+75ae6ac7	startup fetched data files that had been removed	property	filters-data.prop.test.ts > asks only for files that are shipped, in every language	fetch a missing file in init: red
+ab98903e	leveling feature	not-a-bug	feature, no price-check behaviour changed by a bug	-
+b13c78fb	invalid regular expression in Russian client strings	property	filters-data.prop.test.ts > loads the client strings of every language, level-up pattern included	break the ru pattern: red
+27e44bbc	node imports in assets/data broke the test/browser build	not-testable	vitest runs under node, where node imports work; only a browser bundle check would see it	-

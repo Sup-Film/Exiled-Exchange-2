@@ -1,0 +1,57 @@
+hash	bug	status	test or reason	mutation
+fef9aab4	Two stash searches with one hotkey clashed	not-testable	needs the real Electron window or operating system	
+8cbf0dea	Thai items were not detected on the clipboard	property	reading the copied item > accepts an item copied in <10 languages>	wrong first line in one language: red
+ef0daa37	Price window opened at the wrong place with display scaling	not-testable	needs the real Electron window or operating system	
+5b45f877	Overlay key did nothing inside the built-in browser	not-testable	needs the real Electron window or operating system	
+efadb268	Automatic updates never ran	not-testable	needs the real Electron window or operating system	
+4cef7898	Update and log events went to the wrong window	not-testable	needs the real Electron window or operating system	
+3732aaf3	Font size and display scaling were wrong	not-testable	needs the real Electron window or operating system	
+ea8cc06b	Saving settings failed when the folder did not exist	not-testable	writes to the real settings folder through Electron, no seam to redirect it	
+416d3c19	Chat text was lost when a controller was active	not-testable	sends key presses to the game, only the game shows the result	
+8035f8b7	Default game settings file was not loaded on start	not-testable	path is taken from Electron when the module loads	
+1038bcc7	SVG icons did not load	not-testable	server starts as a side effect of loading the module	
+e9f2b654	Taiwan site moved to a new address	not-a-bug	external address change	
+33c838cd	Windows froze on macOS	not-testable	needs the real Electron window or operating system	
+6a78fee1	Requests were blocked by the old network stack	not-testable	needs the real Electron window or operating system	
+20b695b1	Game settings file has another name in PoE2	not-a-bug	constant for the new game	
+ef389554	App stole focus on Linux	not-testable	needs the real Electron window or operating system	
+3b3f80bc	Any item starting with Rarity: Currency was accepted as an uncut gem	code-gone	the currency first line is accepted again on purpose in current code	
+c3691706	Workaround for a game text field bug	not-testable	sends key presses to the game, only the game shows the result	
+25c2e2cd	Workaround removed after the game was fixed	not-testable	sends key presses to the game, only the game shows the result	
+eb3a2ac4	Price check always showed the previous item	property	reading the copied item > never returns the item that was copied before the key press	clipboard not cleared before copying: red
+b10a2b0a	Korean site moved to a new address	not-a-bug	external address change	
+d72afb83	Captcha cookie was dropped	not-testable	needs the real Electron window or operating system	
+795c4d0b	Overlay stuttered after a focus change	not-testable	needs the real Electron window or operating system	
+182b6a48	Item search hid good matches	not-testable	logic sits inside a Vue component and the test runner has no Vue plugin	
+1042afa1	First display scaling event was missed	not-testable	needs the real Electron window or operating system	
+42475bd0	Settings were not saved when a panel closed	not-testable	logic sits inside a Vue component and the test runner has no Vue plugin	
+deb947e6	Random error while connecting on start	not-testable	needs a real socket and start order	
+cfbbca3a	Default settings differed from upgraded settings	not-testable	Config.ts loads every widget component and the test runner has no Vue plugin	
+9b86ec9b	Widget sizes were wrong	not-testable	visual layout, no value to assert	
+70cb7d83	Map image was cut off	not-testable	visual layout, no value to assert	
+e7c20d7b	Ruthless leagues were replaced by another league	property	league choice > keeps a listed or private league	Ruthless check removed: red
+46e70400	League list did not load for PoE2	property	league choice > replaces a league that has ended with a listed one	replacement disabled: red
+68ee7016	Unused import	not-a-bug	cleanup	
+292e2de2	Formatting	not-a-bug	lint	
+a72472d2	Default tip frequency used a bare number	not-a-bug	same value, named	
+554a271e	Edit button did nothing on widgets	not-testable	logic sits inside a Vue component and the test runner has no Vue plugin	
+3739bdbb	Two map modifiers with one text shared one row	property	map check > lists every modifier of <3 maps> as its own row	type dropped from the row: red
+598ce9f7	Item compare opened when the overlay lost focus	not-testable	Config.ts loads every widget component and the test runner has no Vue plugin	
+071c7de0	Ended leagues stayed selected	property	league choice > replaces a league that has ended with a listed one	replacement disabled: red
+9bcfabcf	Exchange rates were cut at the wrong place	already-covered	specs/web/prices.test.ts > parseXchg	not tried
+63e518a5	poe2db links needed a login	already-covered	specs/web/item-check.test.ts > encodePoe2dbUri	not tried
+9ccec71e	Divine Orb was priced in divines	property	poe.ninja prices > finds each listed item by name, with or without a variant	core currency flag ignored: red
+4c0bbf81	Currency selector could not be opened	not-testable	visual layout, no value to assert	
+3bfc3fca	Lineage gems had no quick price	code-gone	the namespace list is now downloaded	
+580df2aa	Items without a variant were searched with an empty variant	property	poe.ninja prices > finds each listed item by name, with or without a variant	empty variant sent: red
+bd5a26c8	A failed price download raised an error window	not-testable	error window belongs to Electron	
+ac8f21e2	Idols had no price	code-gone	the namespace list is now downloaded	
+9c4aab56	Captcha page opened the wrong address	not-testable	logic sits inside a Vue component and the test runner has no Vue plugin	
+bfb892f6	Clicking a non-unique item gave no price	not-testable	logic sits inside a Vue component and the test runner has no Vue plugin	
+6f93b90b	Missing icon crashed item search	not-testable	logic sits inside a Vue component and the test runner has no Vue plugin	
+7c4bb6e2	poe.ninja link pointed to an old league	code-gone	league name is now built from the selected league	
+11b07030	Price cache never hit	not-testable	only speed changed, the returned price is the same	
+866ee710	Search length warning used the old limit	not-testable	logic sits inside a Vue component and the test runner has no Vue plugin	
+73e56df9	Six languages had no index files	property	data-shipped > finds every item by its English name <10 languages>	binary search step broken: red
+88dfc8c0	Saved augments for martial weapons were never used	not-testable	logic sits inside a Vue component and the test runner has no Vue plugin, the saved key is chosen there	
+6c79def2	Thai item search needed spaces between words	not-testable	logic sits inside a Vue component and the test runner has no Vue plugin	
