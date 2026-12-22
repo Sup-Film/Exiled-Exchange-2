@@ -214,13 +214,17 @@ function findItems(opts: {
   const lcLongestWord = lcSearch[0];
   if (search.length < 3) return false;
 
+  // Chinese and Thai don't put spaces between words
+  const matchAnywhere =
+    AppConfig().language === "cmn-Hant" || /\p{Script=Thai}/u.test(search);
+
   const MAX_RESULTS = 5; // NOTE: don't want to pick from too many results
   const out = [];
   for (const itemName of opts.itemNames()) {
     const lcName = itemName.toLowerCase();
     if (
       lcSearch.every((part) => lcName.includes(part)) &&
-      (AppConfig().language === "cmn-Hant" ||
+      (matchAnywhere ||
         lcName.split(/\s+/).some((part) => part.startsWith(lcLongestWord)))
     ) {
       const match = ITEM_BY_TRANSLATED(opts.namespace, itemName);

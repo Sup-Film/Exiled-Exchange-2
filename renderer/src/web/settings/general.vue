@@ -12,7 +12,7 @@
         <option value="es">Español</option>
         <option value="pt">Português (Brasil)</option>
         <option value="fr">Français</option>
-        <option value="th">ภาษา</option>
+        <option value="th">ไทย</option>
       </select>
     </div>
     <div class="mb-4" v-if="language !== 'en'">
