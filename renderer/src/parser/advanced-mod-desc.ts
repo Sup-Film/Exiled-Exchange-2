@@ -78,7 +78,7 @@ export function parseModInfoLine(
         .trim();
       type = ModifierType.Fractured;
     }
-    // mostly for spanish
+    // mostly for spanish and thai
     else if (match.groups!.type2?.startsWith(_$.FRACTURED_MODIFIER)) {
       match.groups!.type2 = match
         .groups!.type2.slice(_$.FRACTURED_MODIFIER.length)
@@ -101,7 +101,7 @@ export function parseModInfoLine(
         type = ModifierType.Crafted;
       }
     }
-    // mostly for spanish
+    // mostly for spanish and thai
     else if (match.groups!.type2?.startsWith(_$.DESECRATED_MODIFIER)) {
       match.groups!.type2 = match
         .groups!.type2.slice(_$.DESECRATED_MODIFIER.length)

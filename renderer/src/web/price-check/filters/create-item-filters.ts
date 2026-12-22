@@ -692,7 +692,7 @@ export function ascendancyPointsByAreaLevel(
 }
 
 function t(opts: CreateOptions, info: BaseType) {
-  return opts.useEn ? info.refName : info.name;
+  return opts.useEn ? info.refName : (info.tradeName ?? info.name);
 }
 
 export function floorToBracket(value: number, brackets: readonly number[]) {

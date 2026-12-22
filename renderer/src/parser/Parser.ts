@@ -93,7 +93,7 @@ const LANGUAGE_DETECTOR = [
     lang: "th",
     displayLang: "ไทย",
     itemClassLine: "ชนิดไอเทม: ",
-    rarityLine: "Rarity: ",
+    rarityLine: "ความหายาก: ",
   },
   {
     lang: "ko",
@@ -540,13 +540,9 @@ function parseNamePlate(section: string[]) {
   performance.mark("parseNamePlate");
   let line = section.shift();
 
-  let missingItemClass = false;
-
   if (!line?.startsWith(_$.ITEM_CLASS)) {
-    // HACK: Meta skill gems
-    if (line && section.unshift(line) && isItemMissingItemClass(section)) {
-      missingItemClass = true;
-    } else {
+    // HACK: meta skill gems and uncut gems have no item class line
+    if (!(line && section.unshift(line) && isItemMissingItemClass(section))) {
       // figure out if this was an issue with wrong language, or a bug
       console.log(section);
       const langFound = LANGUAGE_DETECTOR.find(({ rarityLine }) =>
@@ -617,10 +613,6 @@ function parseNamePlate(section: string[]) {
     case _$.RARITY_UNIQUE:
       item.rarity = ItemRarity.Unique;
       break;
-  }
-
-  if (missingItemClass) {
-    item.category = ItemCategory.Gem;
   }
 
   return ok(item);

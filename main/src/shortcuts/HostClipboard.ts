@@ -148,7 +148,7 @@ const LANGUAGE_DETECTOR = [
   {
     lang: "th",
     firstLine: "ชนิดไอเทม: ",
-    uncutSkillGemLine: "Rarity: ",
+    uncutSkillGemLine: "ความหายาก: ",
   },
   {
     lang: "ko",

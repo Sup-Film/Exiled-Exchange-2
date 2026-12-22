@@ -95,6 +95,8 @@ export interface DropEntry {
 export interface BaseType {
   name: string;
   refName: string;
+  // some localized trade sites reject the clipboard's `name` (th wants size markup)
+  tradeName?: string;
   namespace: "DIVINATION_CARD" | "CAPTURED_BEAST" | "UNIQUE" | "ITEM" | "GEM";
   icon: string;
   w?: number;
