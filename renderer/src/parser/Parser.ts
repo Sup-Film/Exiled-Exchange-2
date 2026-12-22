@@ -882,25 +882,6 @@ function parseQualityNested(section: string[], item: ParsedItem) {
     if (line.startsWith(_$.QUALITY)) {
       // "Quality: +20% (augmented)"
       item.quality = parseInt(line.slice(_$.QUALITY.length), 10);
-
-      if (
-        item.category === ItemCategory.Ring ||
-        item.category === ItemCategory.Amulet ||
-        item.category === ItemCategory.Jewel
-      ) {
-        const catalysts =
-          item.category === ItemCategory.Jewel
-            ? CATALYST_TYPES.Refined
-            : CATALYST_TYPES.Normal;
-        for (const catalyst of catalysts) {
-          for (const tag of CATALYST_TO_TAG[catalyst.tags[1]]) {
-            if (line.includes(tag)) {
-              item.qualityType = catalyst.tags[1];
-              return;
-            }
-          }
-        }
-      }
       return;
     }
   }
@@ -1434,18 +1415,30 @@ function parseJewelery(section: string[], item: ParsedItem) {
   if (
     item.category !== ItemCategory.Amulet &&
     item.category !== ItemCategory.Ring &&
-    item.category !== ItemCategory.Belt
+    item.category !== ItemCategory.Belt &&
+    item.category !== ItemCategory.Jewel
   ) {
     return "PARSER_SKIPPED";
   }
 
-  for (const line of section) {
-    if (line.startsWith(_$.QUALITY.substring(0, _$.QUALITY.indexOf(":")))) {
-      return "SECTION_PARSED";
-    }
-  }
+  const label = _$.QUALITY.substring(0, _$.QUALITY.indexOf(":"));
+  const line = section.find((line) => line.startsWith(label));
+  if (!line) return "SECTION_SKIPPED";
 
-  return "SECTION_SKIPPED";
+  // "Quality (Attack Modifiers): +40% (augmented)"
+  const catalysts =
+    item.category === ItemCategory.Jewel
+      ? CATALYST_TYPES.Refined
+      : CATALYST_TYPES.Normal;
+  const catalyst = catalysts.find((catalyst) =>
+    CATALYST_TO_TAG[catalyst.tags[1]].some((tag) => line.includes(tag)),
+  );
+  // quality without a type would count as quality of the base item
+  if (catalyst) {
+    item.quality = parseInt(line.slice(line.lastIndexOf(":") + 1), 10);
+    item.qualityType = catalyst.tags[1];
+  }
+  return "SECTION_PARSED";
 }
 
 function parseCharmSlots(section: string[], item: ParsedItem) {

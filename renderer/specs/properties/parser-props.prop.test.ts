@@ -2,7 +2,12 @@ import { beforeAll, describe, expect, it } from "vitest";
 import * as fc from "fast-check";
 import fs from "fs";
 import path from "path";
-import { CLIENT_STRINGS as _$, type BaseType } from "@/assets/data";
+import {
+  CATALYST_TO_TAG,
+  CATALYST_TYPES,
+  CLIENT_STRINGS as _$,
+  type BaseType,
+} from "@/assets/data";
 import { QUALITY_STATS, propAt20Quality } from "@/parser/calc-q20";
 import { ItemCategory } from "@/parser/meta";
 import type { ParsedItem } from "@/parser/ParsedItem";
@@ -43,6 +48,36 @@ describe.each(LANGS)("item property sections (%s)", (lang: Lang) => {
     bases = singleNamed(equipmentBases());
     bow = bases.find((b) => b.craftable!.category === ItemCategory.Bow)!;
     waystones = singleNamed(itemsOf("ITEM")).filter((i) => i.map?.tier);
+  });
+
+  it("every catalyst's quality is read on rings, amulets and jewels", () => {
+    const label = _$.QUALITY.slice(0, _$.QUALITY.indexOf(":"));
+    for (const category of [
+      ItemCategory.Ring,
+      ItemCategory.Amulet,
+      ItemCategory.Jewel,
+    ]) {
+      const base = bases.find((b) => b.craftable!.category === category)!;
+      const catalysts =
+        category === ItemCategory.Jewel
+          ? CATALYST_TYPES.Refined
+          : CATALYST_TYPES.Normal;
+      for (const { tags } of catalysts) {
+        const item = parse(
+          itemText(
+            nameplate(_$.RARITY_RARE, "Grim Route", base.name),
+            [`${label} (${CATALYST_TO_TAG[tags[1]][0]}): +40% (augmented)`],
+            [`${_$.ITEM_LEVEL}80`],
+          ),
+        );
+        expect(item).toMatchObject({
+          category,
+          quality: 40,
+          qualityType: tags[1],
+          unknownModifiers: [],
+        });
+      }
+    }
   });
 
   it("weapon damage is read in full, whatever the thousands separator", async () => {
@@ -224,15 +259,13 @@ describe("item property sections (en)", () => {
     );
   });
 
-  it.fails(
-    "COUNTEREXAMPLE: catalyst quality on jewellery is consumed but never read",
-    () => {
-      const item = rare(baseOf(ItemCategory.Amulet), [
-        "Quality (Attribute Modifiers): +20% (augmented)",
-      ]);
-      expect(item.quality).toBe(20);
-    },
-  );
+  it("quality of an unknown kind does not turn jewellery into a finished base", () => {
+    const item = rare(baseOf(ItemCategory.Amulet), [
+      "Quality (Unheard Modifiers): +20% (augmented)",
+    ]);
+    expect(item.quality).toBeUndefined();
+    expect(item.unknownModifiers).toEqual([]);
+  });
 
   it("property, note and help sections never turn into modifiers", async () => {
     const sections: Array<[ItemCategory, string[]]> = [
