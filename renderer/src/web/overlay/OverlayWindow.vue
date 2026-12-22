@@ -46,9 +46,6 @@
         <span class="rounded bg-blue-800 px-1">{{ overlayKey }}</span>
       </i18n-t>
     </div>
-    <!-- <template v-if="isDev">
-      <dev-widget text="DEV" />
-    </template> -->
     <!-- <div v-show="!gameFocused && !active">
       <div style="right: 24px; bottom: 24px; position: absolute;" class="bg-red-500 p-2 rounded">Game window is not active</div>
     </div> -->
@@ -76,14 +73,12 @@ import LoadingAnimation from "./LoadingAnimation.vue";
 import { usePoeninja } from "@/web/background/Prices";
 import { useLeagues } from "@/web/background/Leagues";
 import { useClientLog } from "@/web/client-log/client-log";
-import DevWidget from "./DevWidget.vue";
 
 type WMID = Widget["wmId"];
 
 export default defineComponent({
   components: {
     LoadingAnimation,
-    DevWidget,
   },
   setup() {
     usePoeninja();
@@ -405,7 +400,6 @@ export default defineComponent({
         () => !active.value && showEditingNotification.value,
       ),
       registry,
-      isDev: import.meta.env.DEV,
     };
   },
 });

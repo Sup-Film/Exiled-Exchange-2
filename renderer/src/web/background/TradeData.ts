@@ -201,7 +201,6 @@ export const useTradeData = createGlobalState(() => {
     expressInterest,
     tradeItemData: readonly(itemData),
     tradeStatData: readonly(statData),
-    tradeStatDataSet: readonly(statDataSet),
     load,
   };
 });

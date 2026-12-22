@@ -8,23 +8,6 @@ export interface StatMatcher {
   oils?: string; // Amulet anointment
 }
 
-export interface StatTier {
-  ilvl: number;
-  id: string;
-  name: string;
-  values: number[][];
-  items: string[];
-}
-
-export interface StatTierMod {
-  id: string;
-  generation?: string;
-  items: {
-    [type: string]: number;
-  };
-  mods: StatTier[];
-}
-
 export enum StatBetter {
   NegativeRoll = -1,
   PositiveRoll = 1,
@@ -319,24 +302,6 @@ export interface Filter {
     weight: number;
   };
   disabled: boolean;
-}
-
-export interface ItemCategoryToEmptyPrefix {
-  [id: string]: {
-    filters: Filter[];
-    type: "not";
-    disabled?: boolean;
-  };
-}
-
-export interface AugmentSingleValue {
-  [id: string]: {
-    augment: string;
-    baseStat: string;
-    values: number[];
-    id: string;
-    type: "armour" | "weapon";
-  };
 }
 
 export interface AugmentData {

@@ -1,6 +1,7 @@
 import argparse
 import json
 import logging
+import os
 import shutil
 
 from tqdm import tqdm
@@ -49,6 +50,7 @@ def main(**kwargs: dict[str, bool | str]):
             image_mode if lang is ENGLISH else "noLookup",
         )
 
+        os.makedirs(f"output/{lang}", exist_ok=True)
         stats = nd.build_stats_ndjson()
         stats_o = stats.where(stats.notna(), None)
         with open(f"output/{lang}/stats.ndjson", "w", encoding="utf-8") as f:

@@ -44,10 +44,6 @@ export interface ColumnOpts {
   };
 }
 
-export interface CsvColumns {
-  [key: string]: ColumnOpts;
-}
-
 function modFilter(mod: ParsedModifier, keep: ColumnOpts["keep"]) {
   if (
     keep.explicit &&

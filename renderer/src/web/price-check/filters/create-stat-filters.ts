@@ -950,21 +950,6 @@ function enableAllFilters(filters: StatFilter[]) {
   }
 }
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-function enableGoodRolledFilters(filters: StatFilter[], abovePct: number) {
-  for (const filter of filters) {
-    if (filter.hidden) continue;
-    if (!filter.roll || filter.roll.goodness == null) {
-      filter.disabled = false;
-      continue;
-    }
-
-    if (filter.roll.goodness >= abovePct) {
-      filter.disabled = false;
-    }
-  }
-}
-
 function itemBaseMaxModifiersOfType(
   category: ItemCategory | undefined,
   rarity: ItemRarity | undefined,

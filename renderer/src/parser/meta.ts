@@ -154,14 +154,6 @@ export const GEM = new Set([
   // ItemCategory.UncutGem,
 ]);
 
-export const SHIELD = new Set([
-  ItemCategory.Focus,
-  ItemCategory.Buckler,
-  ItemCategory.TowerShield,
-  ItemCategory.Targe,
-  ItemCategory.CrestShield,
-]);
-
 export enum ItemEditorType {
   AugmentAndCatalyst = "augment-and-catalyst",
   Augment = "augment",

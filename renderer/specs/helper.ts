@@ -1,22 +1,8 @@
 import { resolveFirstStatRef } from "@/assets/data";
 import { ItemCategory } from "@/parser";
-import { ParsedModifier } from "@/parser/advanced-mod-desc";
 import { ModifierType, StatCalculated } from "@/parser/modifiers";
 import { createVirtualItem, ParsedItem } from "@/parser/ParsedItem";
 import { ParsedStat } from "@/parser/stat-translations";
-import { FiltersCreationContext } from "@/web/price-check/filters/create-stat-filters";
-import { FilterTag, StatFilter } from "@/web/price-check/filters/interfaces";
-
-export function createTestStatFilter(): StatFilter {
-  return {
-    tradeId: [],
-    statRef: "",
-    text: "",
-    tag: FilterTag.Explicit,
-    sources: [],
-    disabled: false,
-  };
-}
 
 export function createTestCreateOptions(): {
   league: string;
@@ -81,20 +67,6 @@ export function createParsedStat(
   };
 }
 
-export function createParsedModifier(
-  statRef: string,
-  value: number,
-  type: ModifierType = ModifierType.Explicit,
-): ParsedModifier {
-  return {
-    info: {
-      type,
-      tags: [],
-    },
-    stats: [createParsedStat(statRef, value)],
-  };
-}
-
 export function makeCalcStat(
   ref: string,
   value: number,
@@ -126,26 +98,5 @@ export function makeCalcStat(
         stat: parsedStat,
       },
     ],
-  };
-}
-
-export function createFilterCreationContext(
-  item: ParsedItem,
-  searchInRange: number = 10,
-  filters: StatFilter[] = [],
-  statsByType: StatCalculated[] = [],
-  simpleStats: Array<{ ref: string; value: number; type: ModifierType }> = [],
-): FiltersCreationContext {
-  if (statsByType.length && simpleStats.length) {
-    throw new Error("dont do that, only use statsByType OR simpleStats");
-  }
-
-  return {
-    item,
-    searchInRange,
-    filters,
-    statsByType: simpleStats.length
-      ? simpleStats.map((e) => makeCalcStat(e.ref, e.value, { type: e.type }))
-      : statsByType,
   };
 }

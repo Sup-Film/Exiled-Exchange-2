@@ -6,7 +6,6 @@ import {
 } from "../create-stat-filters";
 import { type StatFilter } from "../interfaces";
 import { ARMOUR_STATS, WEAPON_STATS } from "./item-property";
-import { tryParseTranslation } from "@/parser/stat-translations";
 import { percentRoll, roundRoll } from "../util";
 
 const RESISTANCES_INFO: Array<{
@@ -612,18 +611,6 @@ export function refEffectsPseudos(ref: string): boolean {
     WEAPON_STATS.has(ref) ||
     ref === "Adds # to # Chaos Damage"
   );
-}
-
-export function translatedEffectsPseudos(translated: string): boolean {
-  // get the ref from the translated string
-  const stat = tryParseTranslation(
-    { string: translated, unscalable: false },
-    ModifierType.Augment,
-  );
-  if (!stat) return false;
-  const ref = stat.stat.ref;
-  // If it is in these pseudos
-  return refEffectsPseudos(ref);
 }
 
 // Disable since this is export for tests

@@ -1,5 +1,6 @@
 import argparse
 import logging
+import os
 import shutil
 
 from constants.css import CSS_DEFAULT, CSS_USER_STYLE_VARS
@@ -64,6 +65,7 @@ def main(**kwargs: dict[str, bool | str]):
     tagged_stats = TaggedStats()
     tagged_df = tagged_stats.run()
 
+    os.makedirs("output/css", exist_ok=True)
     logger.info(f"Building {len(STYLES_TO_BUILD)} styles")
     for css_rules, user_style in STYLES_TO_BUILD:
         logger.info(f"Building {user_style.filename}")
