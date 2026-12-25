@@ -108,8 +108,11 @@ export function makeIndexFiles() {
       );
       let start = 0;
       // records of one item can carry different translated names
-      /** @type{Map<string, typeof names[number]>} */
-      const startsByName = new Map();
+      /** @type{Set<string>} */
+      const seenNames = new Set();
+      // different uniques can share a translated name, index each run of records
+      names = [];
+      let previousKey = "";
       /** @type{Map<string, typeof refNames[number]>} */
       const startsByRefName = new Map();
       while (start !== ndjson.length) {
@@ -124,15 +127,17 @@ export function makeIndexFiles() {
           });
         }
         const nameKey = `${item.namespace}::${item.name}`;
-        if (!startsByName.has(nameKey)) {
-          startsByName.set(nameKey, {
-            hash: Number(fnv1a(nameKey, { size: 32 })),
-            start,
-          });
+        if (
+          item.namespace === "UNIQUE"
+            ? nameKey !== previousKey
+            : !seenNames.has(nameKey)
+        ) {
+          names.push({ hash: Number(fnv1a(nameKey, { size: 32 })), start });
+          seenNames.add(nameKey);
         }
+        previousKey = nameKey;
         start = end + 1;
       }
-      names = Array.from(startsByName.values());
       refNames = Array.from(startsByRefName.values());
     }
 

@@ -180,25 +180,23 @@ async function loadItems(language: string) {
       ns: BaseType["namespace"],
       name: string,
     ): BaseType[] | undefined {
-      let start = dataBinarySearch(
-        index,
-        Number(fnv1a(`${ns}::${name}`, { size: 32 })),
-        0,
-        INDEX_WIDTH,
-      );
-      if (start === -1) return undefined;
-      start = index[start * INDEX_WIDTH + 1];
+      const hash = Number(fnv1a(`${ns}::${name}`, { size: 32 }));
+      let row = dataBinarySearch(index, hash, 0, INDEX_WIDTH);
+      if (row === -1) return undefined;
+      while (row > 0 && index[(row - 1) * INDEX_WIDTH] === hash) row -= 1;
+
       const out: BaseType[] = [];
-      while (start !== ndjson.length) {
-        const end = ndjson.indexOf("\n", start);
-        const record = JSON.parse(ndjson.slice(start, end)) as BaseType;
-        if (record.namespace === ns && record[prop] === name) {
+      // uniques that share a translated name have one row each
+      for (; index[row * INDEX_WIDTH] === hash; row += 1) {
+        let start = index[row * INDEX_WIDTH + 1];
+        while (start !== ndjson.length) {
+          const end = ndjson.indexOf("\n", start);
+          const record = JSON.parse(ndjson.slice(start, end)) as BaseType;
+          if (record.namespace !== ns || record[prop] !== name) break;
           out.push(record);
           if (!record.disc && !record.unique) break;
-        } else {
-          break;
+          start = end + 1;
         }
-        start = end + 1;
       }
       return out;
     };
