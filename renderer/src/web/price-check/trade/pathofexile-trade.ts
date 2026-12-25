@@ -1348,23 +1348,19 @@ export async function requestResults(
       console.error(e);
     }
 
+    let priceCurrency = result.listing.price?.currency ?? "no price";
     let priceCurrencyRank: PricingResult["priceCurrencyRank"];
-    if (
-      result.listing.price?.currency &&
-      result.listing.price.currency in CONVERT_CURRENCY
-    ) {
-      result.listing.price.currency =
-        CONVERT_CURRENCY[result.listing.price.currency];
-      if (result.listing.price.currency[0] === "G") {
+    // `data` is cached, so the listing itself must stay as the site sent it
+    if (priceCurrency in CONVERT_CURRENCY) {
+      priceCurrency = CONVERT_CURRENCY[priceCurrency];
+      if (priceCurrency[0] === "G") {
         priceCurrencyRank = 2;
-      } else if (result.listing.price.currency[0] === "P") {
+      } else if (priceCurrency[0] === "P") {
         priceCurrencyRank = 3;
       }
     }
 
-    const query = getCurrencyDetailsId(
-      result.listing.price?.currency ?? "no price",
-    );
+    const query = getCurrencyDetailsId(priceCurrency);
     const normalizedCurrency = cachedCurrencyByQuery(
       query,
       result.listing.price?.amount ?? 0,
@@ -1401,7 +1397,7 @@ export async function requestResults(
           style: "short",
         }) ?? "",
       priceAmount: result.listing.price?.amount ?? 0,
-      priceCurrency: result.listing.price?.currency ?? "no price",
+      priceCurrency,
       priceCurrencyRank,
       normalizedPrice,
       normalizedPriceCurrency,
