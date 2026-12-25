@@ -14,6 +14,7 @@ import { loadClientStrings } from "../client-string-loader";
 import { useTradeData } from "@/web/background/TradeData";
 import { GEM, ItemCategory } from "@/parser/meta";
 import { ItemRarity } from "@/parser/ParsedItem";
+import { loadModTiers } from "@/parser/mod-tiers";
 
 export * from "./interfaces";
 
@@ -328,6 +329,7 @@ export async function init(lang: string) {
   APP_PATRONS = await (
     await fetch(`${import.meta.env.BASE_URL}data/patrons.json`)
   ).json();
+  await loadModTiers();
 
   await loadForLang(lang);
   installTradeLookups();
