@@ -1,15 +1,12 @@
 import { DateTime } from "luxon";
-import { Host } from "@/web/background/IPC";
 import {
-  TradeResponse,
   Account,
   getTradeEndpoint,
   RATE_LIMIT_RULES,
-  adjustRateLimits,
   tradeTag,
   preventQueueCreation,
+  requestTrade,
 } from "./common";
-import { RateLimiter } from "./RateLimiter";
 import { ItemFilters } from "../filters/interfaces";
 import { ParsedItem } from "@/parser";
 import { Cache } from "./Cache";
@@ -67,15 +64,15 @@ const cache = new Cache();
 async function requestTradeResultList(
   body: TradeRequest,
   leagueId: string,
+  signal?: AbortSignal,
 ): Promise<SearchResult> {
   let data = cache.get<SearchResult>([body, leagueId]);
 
   if (!data) {
-    preventQueueCreation([{ count: 1, limiters: RATE_LIMIT_RULES.EXCHANGE }]);
+    preventQueueCreation(["EXCHANGE"]);
 
-    await RateLimiter.waitMulti(RATE_LIMIT_RULES.EXCHANGE);
-
-    const response = await Host.proxy(
+    data = await requestTrade<SearchResult>(
+      "EXCHANGE",
       `${getTradeEndpoint()}/api/trade2/exchange/${leagueId}`,
       {
         method: "POST",
@@ -85,15 +82,8 @@ async function requestTradeResultList(
         },
         body: JSON.stringify(body),
       },
+      signal,
     );
-    adjustRateLimits(RATE_LIMIT_RULES.EXCHANGE, response.headers);
-
-    const _data = (await response.json()) as TradeResponse<SearchResult>;
-    if (_data.error) {
-      throw new Error(_data.error.message);
-    } else {
-      data = _data;
-    }
 
     cache.set<SearchResult>(
       [body, leagueId],
@@ -175,11 +165,12 @@ export async function execBulkSearch(
   item: ParsedItem,
   filters: ItemFilters,
   have: string[],
-  opts: { accountName: string },
+  opts: { accountName: string; signal?: AbortSignal },
 ): Promise<Array<BulkSearch | null>> {
   const query = await requestTradeResultList(
     createTradeRequest(filters, item, have),
     filters.trade.league,
+    opts.signal,
   );
 
   const offer = 0;

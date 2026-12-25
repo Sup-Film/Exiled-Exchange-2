@@ -1,6 +1,8 @@
 import { shallowReactive } from "vue";
 import type { ItemFilters, StatFilter } from "../filters/interfaces";
 import { AppConfig } from "@/web/Config";
+import { Host } from "@/web/background/IPC";
+import { restrictedSeconds } from "@ipc/rate-limit";
 import type { PriceCheckWidget } from "@/web/overlay/interfaces";
 import { RateLimiter } from "./RateLimiter";
 import { ParsedItem, ItemCategory } from "@/parser";
@@ -55,6 +57,73 @@ export const RATE_LIMIT_RULES = {
   // WHISPER: shallowReactive(new Set([new RateLimiter(1, 5)])),
   // HISTORY: shallowReactive(new Set([new RateLimiter(1, 5)])),
 };
+
+export type TradePolicy = keyof typeof RATE_LIMIT_RULES;
+
+/** When the trade site lifts its block of a policy, 0 if it is not blocked. */
+export const BLOCKED_UNTIL = shallowReactive<Record<TradePolicy, number>>({
+  SEARCH: 0,
+  EXCHANGE: 0,
+  FETCH: 0,
+});
+
+const MAX_SILENT_WAIT_MS = 10_000;
+
+export class RateLimitError extends Error {
+  constructor(millis: number) {
+    super(`Retry after ${Math.ceil(millis / 1000)} seconds`);
+  }
+}
+
+function millisBlocked(policy: TradePolicy) {
+  return Math.max(BLOCKED_UNTIL[policy] - Date.now(), 0);
+}
+
+function block(policy: TradePolicy, millis: number) {
+  if (millis <= millisBlocked(policy)) return;
+  const until = Date.now() + millis;
+  BLOCKED_UNTIL[policy] = until;
+  setTimeout(() => {
+    if (BLOCKED_UNTIL[policy] === until) BLOCKED_UNTIL[policy] = 0;
+  }, millis);
+}
+
+/**
+ * Sends one request to the trade site, unless it is blocked, would wait too
+ * long for its turn, or is not needed anymore.
+ */
+export async function requestTrade<T>(
+  policy: TradePolicy,
+  url: string,
+  init?: RequestInit,
+  signal?: AbortSignal,
+): Promise<T> {
+  const limiters = RATE_LIMIT_RULES[policy];
+  const giveUpAt = Date.now() + MAX_SILENT_WAIT_MS;
+
+  await RateLimiter.waitMulti(limiters, () => {
+    signal?.throwIfAborted();
+    const millis = Math.max(
+      millisBlocked(policy),
+      RateLimiter.estimateTime(1, limiters),
+    );
+    if (millisBlocked(policy) || Date.now() + millis > giveUpAt) {
+      throw new RateLimitError(millis);
+    }
+  });
+
+  // `signal` is not passed on, an aborted request would still be counted
+  const response = await Host.proxy(url, init);
+  adjustRateLimits(limiters, response.headers);
+  block(policy, restrictedSeconds((name) => response.headers.get(name)) * 1000);
+  if (response.status === 429 && millisBlocked(policy)) {
+    throw new RateLimitError(millisBlocked(policy));
+  }
+
+  const data = (await response.json()) as TradeResponse<T>;
+  if (data.error) throw new Error(data.error.message);
+  return data as T;
+}
 
 export function adjustRateLimits(
   clientLimits: Set<RateLimiter>,
@@ -120,10 +189,8 @@ function _adjustRateLimits(
         console.error(
           `Rate limit state on Server is greater by ${Math.abs(delta)}. Bursting to prevent rate limiting.`,
         );
-      // wait() lowers limit.available
-      const missing = Math.min(delta, limit.available);
-      for (let i = 0; i < missing; ++i) {
-        limit.wait();
+      for (let i = 0; i < delta; ++i) {
+        limit.borrow();
       }
     } else if (delta < 0) {
       DEBUG &&
@@ -144,31 +211,21 @@ function _adjustRateLimits(
     DEBUG && console.log("Add", rl.toString());
 
     for (let i = 0; i < serverLimit.state; ++i) {
-      rl.wait();
+      rl.borrow();
     }
   }
 }
 
-export function preventQueueCreation(
-  targets: Array<{ count: number; limiters: Iterable<RateLimiter> }>,
-) {
-  const estimatedMillis = Math.max(
-    ...targets.map((target) => {
-      const estimated = RateLimiter.estimateTime(target.count, target.limiters);
-      const estimatedCleanState = RateLimiter.estimateTime(
-        target.count,
-        target.limiters,
-        true,
-      );
-
-      // ignore if impossible to run without queue
-      return estimated === estimatedCleanState ? 0 : estimated;
-    }),
+/** Throws when any of these policies has no room for a request soon. */
+export function preventQueueCreation(policies: TradePolicy[]) {
+  const millis = Math.max(
+    ...policies.flatMap((policy) => [
+      millisBlocked(policy),
+      RateLimiter.estimateTime(1, RATE_LIMIT_RULES[policy]),
+    ]),
   );
 
-  if (estimatedMillis >= 1500) {
-    throw new Error(
-      `Retry after ${Math.round(estimatedMillis / 1000)} seconds`,
-    );
+  if (millis >= 1500) {
+    throw new RateLimitError(millis);
   }
 }

@@ -7,6 +7,7 @@ import { Host } from "@/web/background/IPC";
 import type { PriceCheckWidget } from "@/web/overlay/interfaces";
 import type { ItemFilters } from "@/web/price-check/filters/interfaces";
 import type * as Trade from "@/web/price-check/trade/pathofexile-trade";
+import { useBulkApi } from "@/web/price-check/trade/bulk-api";
 import { useTradeApi } from "@/web/price-check/trade/trade-api";
 import { setupTests } from "@specs/vitest.setup";
 
@@ -136,7 +137,7 @@ const newItem = () =>
 
 async function settle<T>(work: Promise<T>, within: number) {
   let done = false;
-  void work.then(() => (done = true));
+  work.then(() => (done = true));
   await vi.advanceTimersByTimeAsync(within);
   return done;
 }
@@ -179,7 +180,7 @@ it("sends nothing once told about a block until it ends, whatever the player doe
           for (let i = 0; i < step.browserSearches; i++) search.hit();
           for (let i = 0; i < step.browserFetches; i++) fetch.hit();
           listings = step.listings;
-          void api.search(newItem(), [], item);
+          api.search(newItem(), [], item);
           await vi.advanceTimersByTimeAsync(step.pause);
         }
         await vi.advanceTimersByTimeAsync(HOUR);
@@ -196,19 +197,19 @@ it("says how long the block lasts and searches again right after it", async () =
     search.blockedUntil = Date.now() + left * 1000;
     connect();
     const api = useTradeApi();
-    void api.search(newItem(), [], item);
+    api.search(newItem(), [], item);
     await vi.advanceTimersByTimeAsync(LATENCY);
     expect(api.error.value).toBe(`Retry after ${left} seconds`);
     expect(sent).toHaveLength(1);
 
     await vi.advanceTimersByTimeAsync((left - 5) * 1000);
-    void api.search(newItem(), [], item);
+    api.search(newItem(), [], item);
     await vi.advanceTimersByTimeAsync(LATENCY);
     expect(api.error.value).toBe("Retry after 5 seconds");
     expect(sent).toHaveLength(1);
 
     await vi.advanceTimersByTimeAsync(5000);
-    void api.search(newItem(), [], item);
+    api.search(newItem(), [], item);
     await vi.advanceTimersByTimeAsync(1000);
     expect(api.error.value).toBeNull();
     expect(api.groupedResults.value).toHaveLength(1);
@@ -219,12 +220,12 @@ it("says how long the block lasts and searches again right after it", async () =
 it("does not spend a search while listings are blocked", async () => {
   fetch.blockedUntil = Date.now() + 60_000;
   const api = useTradeApi();
-  void api.search(newItem(), [], item);
+  api.search(newItem(), [], item);
   await vi.advanceTimersByTimeAsync(1000);
   expect(api.error.value).toMatch(/^Retry after \d+ seconds$/);
   sent = [];
 
-  void api.search(newItem(), [], item);
+  api.search(newItem(), [], item);
   await vi.advanceTimersByTimeAsync(30_000);
   expect(sent).toEqual([]);
   expect(api.error.value).toMatch(/^Retry after \d+ seconds$/);
@@ -248,14 +249,41 @@ it("drops waiting listing requests of the previous item", async () => {
   fetch = new Policy([{ max: 3, window: 5, block: 60 }]);
   listings = 60;
   const api = useTradeApi();
-  void api.search(newItem(), [], item);
+  api.search(newItem(), [], item);
   await vi.advanceTimersByTimeAsync(1000);
   const old = `item${league}-`;
   expect(sent.filter((url) => url.includes(old)).length).toBeGreaterThan(0);
 
   sent = [];
   listings = 1;
-  void api.search(newItem(), [], item);
+  api.search(newItem(), [], item);
   await vi.advanceTimersByTimeAsync(HOUR);
   expect(sent.filter((url) => url.includes(old))).toEqual([]);
+});
+
+it("stops currency checks for the whole block too", async () => {
+  const until = Date.now() + 120_000;
+  vi.mocked(Host.proxy)
+    .mockReset()
+    .mockImplementation(async () => {
+      const left = Math.ceil((until - Date.now()) / 1000);
+      return new Response("", {
+        status: 429,
+        headers: { "retry-after": String(left) },
+      });
+    });
+  const orb = { info: { refName: "Regal Orb", tradeTag: "regal" } };
+  const filters = { trade: { league: "Standard", listingType: "online" } };
+  const api = useBulkApi();
+  const check = async () => {
+    await api.search(
+      orb as unknown as ParsedItem,
+      filters as unknown as ItemFilters,
+    );
+    return api.error.value;
+  };
+  expect(await check()).toBe("Retry after 120 seconds");
+  await vi.advanceTimersByTimeAsync(100_000);
+  expect(await check()).toBe("Retry after 20 seconds");
+  expect(Host.proxy).toHaveBeenCalledTimes(1);
 });

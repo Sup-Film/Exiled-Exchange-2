@@ -4,33 +4,13 @@ export class RateLimiter {
   stack = shallowReactive<ResourceHandle[]>([]);
   queue = shallowRef(0);
 
-  private _destroyed = false;
-
   constructor(
     public max: number,
     public window: number,
   ) {}
 
-  wait(borrow = true) {
-    return this._wait(borrow);
-  }
-
-  private async _wait(borrow: boolean): Promise<void> {
-    if (this._destroyed) throw new Error("RateLimiter is no longer active");
-
-    if (this.isFullyUtilized) {
-      this.queue.value++;
-      await this.stack[0].promise;
-      this.queue.value--;
-      return this._wait(borrow);
-    } else {
-      if (borrow) {
-        this.push();
-      }
-    }
-  }
-
-  private push() {
+  /** Counts one request, also when the limit is already reached. */
+  borrow() {
     const handle = new ResourceHandle(this.window * 1000, () => {
       const idx = this.stack.indexOf(handle);
       if (idx !== -1) {
@@ -40,36 +20,30 @@ export class RateLimiter {
     this.stack.push(handle);
   }
 
-  static async waitMulti(limiters: Iterable<RateLimiter>): Promise<void> {
-    const _limiters = Array.from(limiters);
-
-    try {
-      await Promise.all(_limiters.map((rl) => rl.wait(false)));
-    } catch (e) {
-      if (
-        e instanceof Error &&
-        e.message === "RateLimiter is no longer active"
-      ) {
-        return this.waitMulti(limiters);
-      } else {
-        throw e;
-      }
-    }
-
-    if (_limiters.every((rl) => !rl.isFullyUtilized)) {
-      _limiters.forEach((rl) => {
-        rl.wait();
-      });
-    } else {
-      return this.waitMulti(limiters);
-    }
+  private async released(): Promise<void> {
+    this.queue.value++;
+    await this.stack[0].promise;
+    this.queue.value--;
   }
 
-  static estimateTime(
-    count: number,
+  /**
+   * Borrows from all limiters once none of them is full.
+   * @param check runs before every wait and before borrowing, throws to give up
+   */
+  static async waitMulti(
     limiters: Iterable<RateLimiter>,
-    ignoreState = false,
-  ): number {
+    check?: () => void,
+  ): Promise<void> {
+    for (;;) {
+      check?.();
+      const full = Array.from(limiters).find((rl) => rl.isFullyUtilized);
+      if (!full) break;
+      await full.released();
+    }
+    for (const rl of limiters) rl.borrow();
+  }
+
+  static estimateTime(count: number, limiters: Iterable<RateLimiter>): number {
     // NOTE: Cannot handle existing queue in simulation, because
     //       entries in queue can depend on other limiters in `waitMulti` call.
     //       It means that time returned by `estimateTime` will be increased
@@ -81,11 +55,9 @@ export class RateLimiter {
       simulation = Array.from(limiters).map((l) => ({
         max: l.max,
         window: l.window,
-        stack: ignoreState
-          ? []
-          : l.stack
-              .map((entry) => entry.releasedAt - now)
-              .sort((a, b) => a - b),
+        stack: l.stack
+          .map((entry) => entry.releasedAt - now)
+          .sort((a, b) => a - b),
       }));
     }
 
@@ -128,11 +100,8 @@ export class RateLimiter {
   }
 
   destroy() {
-    this._destroyed = true;
-    if (this.queue.value) {
-      // shortcircuit awaiters in queue
-      this.stack[0].cancel(new Error("RateLimiter is no longer active"));
-    }
+    // whoever waits for this limiter checks the new ones instead
+    if (this.queue.value) this.stack[0].release();
   }
 
   toString() {
@@ -148,15 +117,13 @@ class ResourceHandle {
   private _tmid!: ReturnType<typeof setTimeout>;
   private _cb: () => void;
   private _resolve!: () => void;
-  private _reject!: (reason?: unknown) => void;
 
   constructor(millis: number, cb: () => void) {
     this.borrowedAt = Date.now();
     this.releasedAt = this.borrowedAt + millis;
     this._cb = cb;
-    this.promise = new Promise((resolve, reject) => {
+    this.promise = new Promise((resolve) => {
       this._resolve = resolve;
-      this._reject = reject;
 
       this._tmid = setTimeout(() => {
         this._cb();
@@ -165,9 +132,9 @@ class ResourceHandle {
     });
   }
 
-  public cancel(reason?: unknown) {
+  public release() {
     clearTimeout(this._tmid);
     this._cb();
-    this._reject(reason);
+    this._resolve();
   }
 }

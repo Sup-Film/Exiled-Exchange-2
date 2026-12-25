@@ -1,5 +1,8 @@
 import type { Server } from "http";
+import path from "path";
 import { app, net, session } from "electron";
+import { restrictedSeconds } from "../../ipc/rate-limit";
+import { TradeBlocks } from "./host-files/TradeBlocks";
 import type { Logger } from "./RemoteLogger";
 
 const PROXY_HOSTS = [
@@ -22,6 +25,9 @@ const PROXY_HOSTS = [
 // eslint-disable-next-line @typescript-eslint/no-extraneous-class
 export class HttpProxy {
   constructor(server: Server, logger: Logger) {
+    const tradeBlocks = new TradeBlocks(
+      path.join(app.getPath("userData"), "apt-data", "trade-blocks.json"),
+    );
     server.addListener("request", (req, res) => {
       if (!req.url?.startsWith("/proxy/")) return;
       const host = req.url.split("/", 3)[2];
@@ -30,6 +36,15 @@ export class HttpProxy {
         (entry) => entry.host === host,
       )?.official;
       if (official === undefined) return req.destroy();
+
+      const tradeKind = official ? TradeBlocks.kindOf(req.url) : undefined;
+      const secondsLeft = tradeKind ? tradeBlocks.secondsLeft(tradeKind) : 0;
+      if (secondsLeft) {
+        req.resume();
+        res.writeHead(429, { "retry-after": String(secondsLeft) });
+        res.end();
+        return;
+      }
 
       for (const key in req.headers) {
         if (
@@ -54,6 +69,12 @@ export class HttpProxy {
         referrerPolicy: "no-referrer-when-downgrade",
       });
       proxyReq.addListener("response", (proxyRes) => {
+        if (tradeKind) {
+          const seconds = restrictedSeconds((name) =>
+            proxyRes.headers[name]?.toString(),
+          );
+          if (seconds) tradeBlocks.add(tradeKind, seconds);
+        }
         try {
           const resHeaders = { ...proxyRes.headers };
           delete resHeaders["content-encoding"];

@@ -10,4 +10,7 @@ A8	The loading flag stays on while a trade data download is running.	TradeData.t
 A9	After language switches the item data matches the last chosen language.	assets/data/index.ts loadForLang	Items stop being recognised until the next switch.	Concrete order	2 switches, older files arrive last	REFUTED	async-state: COUNTEREXAMPLE slow older language switch
 A10	A cached price lives exactly its lifetime.	Cache.ts	Outdated price, or extra requests.	Generated keys and lifetimes	200 cases	TESTED	async-state: returns a value for its whole lifetime
 A11	The loading flag for poe.ninja prices stays on while a newer load runs.	Prices.ts load, same shape as A8	Price briefly missing.	Read only		NOT CHECKED	
-A12	Settings saved while a panel is open are written once it closes.	Config.ts saveConfig	Lost settings.	Read only		NOT CHECKED	
+A12	Settings saved while a panel is open are written once it closes.	Config.ts saveConfig	Lost settings.	Read only		NOT CHECKED
+A13	Once a reply announces a block, no request of that policy is sent until it ends.	common.ts requestTrade	Refused requests can extend the lockout.	Generated play with browser traffic against a simulated trade site	60 series of up to 25 searches	TESTED	rate-limit-block: sends nothing once told about a block. Was refuted, now fixed
+A14	A block outlives a restart of the app and never lasts longer than announced.	main TradeBlocks.ts, proxy.ts	Same as A13.	Fixed cases on the real class	Restart, longer block first, clock set back, damaged file	TESTED	trade-blocks
+A15	A waiting request of a previous item is never sent.	trade-api.ts search	Wasted requests bring the limit closer.	Simulated trade site	1 scenario	TESTED	rate-limit-block: drops waiting listing requests of the previous item. Was refuted, now fixed

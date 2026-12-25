@@ -1,6 +1,14 @@
 import { ParsedItem } from "@/parser";
 import { AppConfig } from "@/web/Config";
-import { Ref, ComputedRef, shallowRef, shallowReactive, computed } from "vue";
+import {
+  Ref,
+  ComputedRef,
+  shallowRef,
+  shallowReactive,
+  computed,
+  getCurrentScope,
+  onScopeDispose,
+} from "vue";
 import { ItemFilters } from "../filters/interfaces";
 import { BulkSearch, execBulkSearch, PricingResult } from "./pathofexile-bulk";
 
@@ -13,13 +21,16 @@ export function useBulkApi() {
     }
   >;
 
-  let searchId = 0;
+  let current: AbortController | undefined;
+  if (getCurrentScope()) onScopeDispose(() => current?.abort());
+
   const error = shallowRef<string | null>(null);
   const result = shallowRef<BulkSearchExtended | null>(null);
 
   async function search(item: ParsedItem, filters: ItemFilters) {
-    searchId += 1;
-    const _searchId = searchId;
+    current?.abort();
+    current = new AbortController();
+    const { signal } = current;
     try {
       error.value = null;
       result.value = null;
@@ -43,26 +54,35 @@ export function useBulkApi() {
 
       const optimisticSearch = await execBulkSearch(item, filters, have, {
         accountName: AppConfig().accountName,
+        signal,
       });
-      if (_searchId === searchId) {
+      if (!signal.aborted) {
         result.value = {
           xchgStable: getResultsByHave(
             item,
             filters,
             optimisticSearch,
             "divine",
+            signal,
           ),
           xchgExalted: getResultsByHave(
             item,
             filters,
             optimisticSearch,
             "exalted",
+            signal,
           ),
-          xchgChaos: getResultsByHave(item, filters, optimisticSearch, "chaos"),
+          xchgChaos: getResultsByHave(
+            item,
+            filters,
+            optimisticSearch,
+            "chaos",
+            signal,
+          ),
         };
       }
     } catch (err) {
-      if (_searchId === searchId) {
+      if (!signal.aborted) {
         error.value = (err as Error).message;
       }
     }
@@ -73,8 +93,8 @@ export function useBulkApi() {
     filters: ItemFilters,
     preloaded: Array<BulkSearch | null>,
     have: "divine" | "exalted" | "chaos",
+    signal: AbortSignal,
   ) {
-    const _searchId = searchId;
     const _result = shallowRef(
       preloaded.some((res) => res?.haveTag === have)
         ? shallowReactive(preloaded.find((res) => res?.haveTag === have)!)
@@ -92,11 +112,12 @@ export function useBulkApi() {
               (
                 await execBulkSearch(item, filters, [have], {
                   accountName: AppConfig().accountName,
+                  signal,
                 })
               )[0]!,
             );
             items.value = _result.value.listed;
-            if (_searchId !== searchId) return;
+            if (signal.aborted) return;
             const otherHave =
               have === "divine"
                 ? result.value?.xchgExalted?.listed.value
@@ -104,7 +125,7 @@ export function useBulkApi() {
             // fix best guess we did while making optimistic search
             otherHave!.total -= _result.value.total;
           } catch (err) {
-            if (_searchId === searchId) {
+            if (!signal.aborted) {
               error.value = (err as Error).message;
             }
           }

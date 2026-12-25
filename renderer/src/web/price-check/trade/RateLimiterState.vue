@@ -16,6 +16,9 @@
       <div :class="{ 'text-red-400': limit.hasQueue }">
         Policy: {{ limit.policy }}
       </div>
+      <div v-if="limit.blockedUntil" class="text-red-400">
+        Blocked until {{ limit.blockedUntil }}
+      </div>
       <div>
         <div v-for="(rule, idx) in limit.rules" :key="idx">
           <span
@@ -30,7 +33,7 @@
 
 <script lang="ts">
 import { computed, defineComponent } from "vue";
-import { RATE_LIMIT_RULES } from "./common";
+import { BLOCKED_UNTIL, RATE_LIMIT_RULES, TradePolicy } from "./common";
 import { PriceCheckWidget } from "@/web/overlay/interfaces";
 import { AppConfig } from "@/web/Config";
 
@@ -40,30 +43,35 @@ export default defineComponent({
     const widget = computed(() => AppConfig<PriceCheckWidget>("price-check")!);
 
     const limits = computed(() => {
-      const LIMITS = [
+      const LIMITS: Array<{ policy: string; key: TradePolicy }> = [
         {
           policy: "trade-search-request-limit",
-          rules: RATE_LIMIT_RULES.SEARCH,
+          key: "SEARCH",
         },
         {
           policy: "trade-exchange-request-limit",
-          rules: RATE_LIMIT_RULES.EXCHANGE,
+          key: "EXCHANGE",
         },
-        { policy: "trade-fetch-request-limit", rules: RATE_LIMIT_RULES.FETCH },
+        { policy: "trade-fetch-request-limit", key: "FETCH" },
         // {
         //   policy: "trade-whisper-request-limit",
-        //   rules: RATE_LIMIT_RULES.WHISPER,
+        //   key: "WHISPER",
         // },
         // {
         //   policy: "trade-history-request-limit",
-        //   rules: RATE_LIMIT_RULES.HISTORY,
+        //   key: "HISTORY",
         // },
       ];
 
-      return LIMITS.map((limit) => ({
-        policy: limit.policy,
-        hasQueue: Array.from(limit.rules).some((rl) => rl.queue.value),
-        rules: Array.from(limit.rules).map((rl) => ({
+      return LIMITS.map(({ policy, key }) => ({
+        policy,
+        blockedUntil:
+          BLOCKED_UNTIL[key] &&
+          new Date(BLOCKED_UNTIL[key]).toLocaleTimeString(),
+        hasQueue: Array.from(RATE_LIMIT_RULES[key]).some(
+          (rl) => rl.queue.value,
+        ),
+        rules: Array.from(RATE_LIMIT_RULES[key]).map((rl) => ({
           max: rl.max,
           window: rl.window,
           active: rl.stack.length,
@@ -73,7 +81,7 @@ export default defineComponent({
     });
 
     const isLimited = computed(() =>
-      limits.value.some((limit) => limit.hasQueue),
+      limits.value.some((limit) => limit.hasQueue || limit.blockedUntil),
     );
 
     const showRateLimitState = computed<boolean>({

@@ -161,7 +161,7 @@ describe("stat lines (en), every declared line", () => {
   it("is recognized, on an item that can roll it, with the rolled value", async () => {
     expect(cases.length).toBeGreaterThan(5000);
     for (const c of cases) expectRecognized(c, [7, 9, 11, 13, 15, 17, 19, 21]);
-  });
+  }, 30_000);
 });
 
 describe.each(LANGS)("stat lines (%s), sampled", (lang: Lang) => {

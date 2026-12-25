@@ -9,21 +9,18 @@ import {
 } from "../filters/interfaces";
 import { setProperty as propSet } from "dot-prop";
 import { DateTime } from "luxon";
-import { Host } from "@/web/background/IPC";
 import {
-  TradeResponse,
   Account,
   getTradeEndpoint,
-  adjustRateLimits,
   RATE_LIMIT_RULES,
   preventQueueCreation,
+  requestTrade,
 } from "./common";
 import {
   pseudoStatByRef,
   CLIENT_STRINGS as _$,
   resolveFirstStatRef,
 } from "@/assets/data";
-import { RateLimiter } from "./RateLimiter";
 import { ModifierType } from "@/parser/modifiers";
 import { Cache } from "./Cache";
 import { parseAffixStrings } from "@/parser/Parser";
@@ -1295,18 +1292,15 @@ const cache = new Cache();
 export async function requestTradeResultList(
   body: TradeRequest,
   leagueId: string,
+  signal?: AbortSignal,
 ): Promise<SearchResult> {
   let data = cache.get<SearchResult>([body, leagueId]);
 
   if (!data) {
-    preventQueueCreation([
-      { count: 1, limiters: RATE_LIMIT_RULES.SEARCH },
-      { count: 1, limiters: RATE_LIMIT_RULES.FETCH },
-    ]);
+    preventQueueCreation(["SEARCH", "FETCH"]);
 
-    await RateLimiter.waitMulti(RATE_LIMIT_RULES.SEARCH);
-
-    const response = await Host.proxy(
+    data = await requestTrade<SearchResult>(
+      "SEARCH",
       `${getTradeEndpoint()}/api/trade2/search/${leagueId}`,
       {
         method: "POST",
@@ -1316,15 +1310,8 @@ export async function requestTradeResultList(
         },
         body: JSON.stringify(body),
       },
+      signal,
     );
-    adjustRateLimits(RATE_LIMIT_RULES.SEARCH, response.headers);
-
-    const _data = (await response.json()) as TradeResponse<SearchResult>;
-    if (_data.error) {
-      throw new Error(_data.error.message);
-    } else {
-      data = _data;
-    }
 
     cache.set<SearchResult>(
       [body, leagueId],
@@ -1339,7 +1326,7 @@ export async function requestTradeResultList(
 export async function requestResults(
   queryId: string,
   resultIds: string[],
-  opts: { accountName: string },
+  opts: { accountName: string; signal?: AbortSignal },
 ): Promise<PricingResult[]> {
   const { cachedCurrencyByQuery, xchgRateCurrency } = usePoeninja();
   // Solves cached results showing random incorrect values
@@ -1348,21 +1335,15 @@ export async function requestResults(
   let data = cache.get<FetchResult[]>(resultIds);
 
   if (!data) {
-    await RateLimiter.waitMulti(RATE_LIMIT_RULES.FETCH);
-
-    const response = await Host.proxy(
-      `${getTradeEndpoint()}/api/trade2/fetch/${resultIds.join(",")}?query=${queryId}`,
-    );
-    adjustRateLimits(RATE_LIMIT_RULES.FETCH, response.headers);
-
-    const _data = (await response.json()) as TradeResponse<{
+    const { result } = await requestTrade<{
       result: Array<FetchResult | null>;
-    }>;
-    if (_data.error) {
-      throw new Error(_data.error.message);
-    } else {
-      data = _data.result.filter((res) => res != null);
-    }
+    }>(
+      "FETCH",
+      `${getTradeEndpoint()}/api/trade2/fetch/${resultIds.join(",")}?query=${queryId}`,
+      undefined,
+      opts.signal,
+    );
+    data = result.filter((res) => res != null);
 
     cache.set<FetchResult[]>(
       resultIds,
