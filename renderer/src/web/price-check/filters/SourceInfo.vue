@@ -1,6 +1,9 @@
 <template>
   <div>
     <div :class="$style['modinfo']">{{ modText }}</div>
+    <div v-for="line of hint?.lines" :key="line" class="text-gray-500">
+      {{ line }}
+    </div>
     <div v-for="stat of stats" :key="stat.text" class="flex items-baseline">
       <ItemModifierText
         :text="stat.text"
@@ -22,6 +25,8 @@ import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { applyIncr } from "@/parser/advanced-mod-desc";
 import { roundRoll } from "./util";
+import { tierHint } from "./tier-hint";
+import type { ParsedItem } from "@/parser";
 import type { StatCalculated } from "@/parser/modifiers";
 import type { StatFilter } from "./interfaces";
 
@@ -30,9 +35,12 @@ import ItemModifierText from "@/web/ui/ItemModifierText.vue";
 const props = defineProps<{
   source: StatCalculated["sources"][number];
   filter: StatFilter;
+  item: ParsedItem;
 }>();
 
 const { t } = useI18n();
+
+const hint = computed(() => tierHint(t, props.item, props.source.modifier));
 
 const modText = computed(() => {
   const { info } = props.source.modifier;
@@ -42,7 +50,9 @@ const modText = computed(() => {
     text += ` "${info.name}"`;
   }
   if (info.tier != null || info.rank != null) {
-    text += ` (${t("item.mod_tier", [info.tier])})`;
+    text += hint.value
+      ? ` (${t("filters.tier_of", [info.tier, hint.value.count])})`
+      : ` (${t("item.mod_tier", [info.tier])})`;
   }
   if (info.rank != null) {
     text += ` (${t("item.mod_rank", [info.rank])})`;

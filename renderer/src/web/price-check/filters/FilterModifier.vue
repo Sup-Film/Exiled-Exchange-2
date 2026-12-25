@@ -2,7 +2,7 @@
   <div :class="$style['filter']">
     <div v-if="showSourceInfo" :class="$style['mods']">
       <div class="py-1 pl-5" v-for="(source, idx) of filter.sources" :key="idx">
-        <source-info :source="source" :filter="filter" />
+        <source-info :source="source" :filter="filter" :item="item" />
       </div>
     </div>
     <div class="flex min-w-0 flex-1 flex-col">

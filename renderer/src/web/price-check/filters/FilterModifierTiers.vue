@@ -3,9 +3,26 @@
     v-if="tags.length"
     class="flex items-center gap-x-1 text-xs leading-none"
   >
-    <span v-for="tag of tags" :class="$style[tag.type]">{{
-      t("filters.tier", [tag.tier])
-    }}</span>
+    <template v-for="tag of tags">
+      <ui-popover
+        v-if="tag.hint"
+        :delay="[80, null]"
+        placement="bottom-start"
+        boundary="#price-window"
+      >
+        <template #target>
+          <span :class="$style[tag.type]">{{
+            t("filters.tier_of", [tag.tier, tag.hint.count])
+          }}</span>
+        </template>
+        <template #content>
+          <div v-for="line of tag.hint.lines">{{ line }}</div>
+        </template>
+      </ui-popover>
+      <span v-else :class="$style[tag.type]">{{
+        t("filters.tier", [tag.tier])
+      }}</span>
+    </template>
   </div>
 </template>
 
@@ -16,8 +33,11 @@ import { ItemCategory, ParsedItem } from "@/parser";
 import { FilterTag, StatFilter } from "./interfaces";
 import { AppConfig } from "@/web/Config";
 import { PriceCheckWidget } from "@/web/overlay/widgets";
+import UiPopover from "@/web/ui/Popover.vue";
+import { tierHint, type TierHint } from "./tier-hint";
 
 export default defineComponent({
+  components: { UiPopover },
   props: {
     filter: {
       type: Object as PropType<StatFilter>,
@@ -29,6 +49,7 @@ export default defineComponent({
     },
   },
   setup(props) {
+    const { t } = useI18n();
     const alwaysShowTier = computed(
       () => AppConfig<PriceCheckWidget>("price-check")!.alwaysShowTier,
     );
@@ -40,10 +61,11 @@ export default defineComponent({
       ) {
         return [];
       }
-      const out: Array<{ type: string; tier: number }> = [];
+      const out: Array<{ type: string; tier: number; hint?: TierHint }> = [];
       for (const source of filter.sources) {
         const tier = source.modifier.info.tier;
         if (!tier) continue;
+        const hint = tierHint(t, item, source.modifier);
 
         if (
           (filter.tag === FilterTag.Explicit ||
@@ -56,20 +78,19 @@ export default defineComponent({
           item.category !== ItemCategory.ClusterJewel &&
           item.category !== ItemCategory.MemoryLine
         ) {
-          if (tier === 1) out.push({ type: "tier-1", tier });
-          else if (tier === 2) out.push({ type: "tier-2", tier });
+          if (tier === 1) out.push({ type: "tier-1", tier, hint });
+          else if (tier === 2) out.push({ type: "tier-2", tier, hint });
           else if (alwaysShowTier.value)
-            out.push({ type: "tier-3-plus", tier });
+            out.push({ type: "tier-3-plus", tier, hint });
         } else if (tier >= 2) {
           // fractured, explicit-* filters
-          out.push({ type: "not-tier-1", tier });
+          out.push({ type: "not-tier-1", tier, hint });
         }
       }
       out.sort((a, b) => a.tier - b.tier);
       return out;
     });
 
-    const { t } = useI18n();
     return { t, tags };
   },
 });
@@ -90,9 +111,9 @@ export default defineComponent({
   @apply -my-px border border-yellow-500 text-yellow-500;
 }
 .tier-3-plus {
-  @apply bg-gray-700 text-black;
+  @apply bg-gray-700 text-gray-300;
 }
 .not-tier-1 {
-  @apply -my-px border border-black bg-gray-700 text-black;
+  @apply -my-px border border-black bg-gray-700 text-gray-300;
 }
 </style>
