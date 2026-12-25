@@ -7,8 +7,11 @@ export interface TierInfo {
   tier: number;
   /** number of tiers this modifier has on this base */
   count: number;
-  /** rolls of tier 1, one entry per stat line of the modifier, in the numbers the game prints */
-  best: { level: number; ranges: Array<{ min: number; max: number }> };
+  /**
+   * rolls of tier 1, one entry per stat line of the modifier, holding one range
+   * per number the game prints on that line
+   */
+  best: { level: number; ranges: Array<Array<{ min: number; max: number }>> };
   /** best tier that can roll at the item level of this item */
   bestAtItemLevel: number;
 }
@@ -22,11 +25,20 @@ interface ModTierData {
   /** [1 prefix | 2 suffix, indexes into rows, tier 1 first] */
   ladders: Array<[number, number[]]>;
   /**
-   * [required item level, modifier name, lines]. lines holds three entries per
-   * stat line: stat ref, min and max, signed and averaged like ParsedStat.roll
+   * [required item level, modifier name, lines, numbers?]. lines holds three
+   * entries per stat line: stat ref, min and max, signed and averaged like
+   * ParsedStat.roll. numbers is present when a line prints several numbers and
+   * has one entry per stat line: null, or a [min, max] per number
    */
-  rows: Array<[number, string, Array<string | number>]>;
+  rows: Array<Row>;
 }
+
+type Row = [
+  number,
+  string,
+  Array<string | number>,
+  Array<Array<[number, number]> | null>?,
+];
 
 let data: ModTierData | undefined;
 
@@ -66,14 +78,14 @@ export function tierInfo(
     if (own[1] !== name || !printsSame(own[2], modifier.stats)) continue;
 
     const bestAt = tiers.findIndex((row) => rows[row][0] <= item.itemLevel!);
-    const [level, , lines] = rows[tiers[0]];
-    const ranges = printedRanges(lines, modifier.stats);
+    const best = rows[tiers[0]];
+    const ranges = printedRanges(best, modifier.stats);
     if (bestAt === -1 || !ranges) return;
 
     const info: TierInfo = {
       tier,
       count: tiers.length,
-      best: { level, ranges },
+      best: { level: best[0], ranges },
       bestAtItemLevel: bestAt + 1,
     };
     // two modifiers of this base can share a name
@@ -104,17 +116,20 @@ function printsSame(
 
 /** lines in the order and with the sign the item prints them */
 function printedRanges(
-  lines: Array<string | number>,
+  [, , lines, numbers]: Row,
   stats: ParsedStat[],
 ): TierInfo["best"]["ranges"] | undefined {
   const ranges: TierInfo["best"]["ranges"] = [];
   for (const { stat, translation } of stats) {
     const at = lines.indexOf(stat.ref);
     if (at === -1) return;
-    const min = lines[at + 1] as number;
-    const max = lines[at + 2] as number;
+    const line = numbers?.[at / 3] ?? [
+      [lines[at + 1] as number, lines[at + 2] as number],
+    ];
     ranges.push(
-      translation.negate ? { min: -max, max: -min } : { min: min, max: max },
+      line.map(([min, max]) =>
+        translation.negate ? { min: -max, max: -min } : { min, max },
+      ),
     );
   }
   return ranges;

@@ -2,6 +2,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { init, loadForLang, STAT_BY_REF_V2 } from "@/assets/data";
 import { ItemRarity, parseClipboard, type ParsedItem } from "@/parser";
 import { tierInfo } from "@/parser/mod-tiers";
+import { tierHint } from "@/web/price-check/filters/tier-hint";
 import data from "../../public/data/mod-tiers.json";
 import { setupTests } from "@specs/vitest.setup";
 import * as fixtures from "../Parser/items";
@@ -23,7 +24,7 @@ function hints(item: ParsedItem): string[] {
       const own = `${mod.info.name} T${mod.info.tier}`;
       if (!info) return `${own}: -`;
       const ranges = info.best.ranges
-        .map(({ min, max }) => `${min}..${max}`)
+        .map((line) => line.map(({ min, max }) => `${min}..${max}`).join(" / "))
         .join(", ");
       return `${own}: ${info.tier}/${info.count}, ilvl allows T${info.bestAtItemLevel}, T1 lvl ${info.best.level} [${ranges}]`;
     });
@@ -101,8 +102,8 @@ describe("tierInfo on copied items", () => {
         ],
         "BowThreeAugments": [
           "Cruel T3: 3/8, ilvl allows T2, T1 lvl 82 [170..179]",
-          "Razor-sharp T3: 3/9, ilvl allows T1, T1 lvl 75 [35..52.5]",
-          "Blasting T3: 3/10, ilvl allows T2, T1 lvl 81 [110.5..127.5]",
+          "Razor-sharp T3: 3/9, ilvl allows T1, T1 lvl 75 [26..39 / 44..66]",
+          "Blasting T3: 3/10, ilvl allows T2, T1 lvl 81 [88..101 / 133..154]",
           "of Renown T2: 2/5, ilvl allows T1, T1 lvl 37 [17..19]",
           "of the Vampire T1: 1/4, ilvl allows T1, T1 lvl 65 [9..9.9]",
           "of Calamity T3: -",
@@ -112,13 +113,13 @@ describe("tierInfo on copied items", () => {
           "of the Bountiful T3: -",
         ],
         "FracturedItem": [
-          "Flaring T1: 1/9, ilvl allows T1, T1 lvl 75 [35..52.5]",
+          "Flaring T1: 1/9, ilvl allows T1, T1 lvl 75 [26..39 / 44..66]",
           "Bloodthirsty T4: 4/8, ilvl allows T2, T1 lvl 82 [170..179]",
           "Champion's T4: 4/8, ilvl allows T1, T1 lvl 81 [75..79, 175..200]",
           "of Ruin T2: -",
         ],
         "FracturedItemNoModMarked": [
-          "Flaring T1: 1/9, ilvl allows T1, T1 lvl 75 [35..52.5]",
+          "Flaring T1: 1/9, ilvl allows T1, T1 lvl 75 [26..39 / 44..66]",
           "Bloodthirsty T4: 4/8, ilvl allows T2, T1 lvl 82 [170..179]",
           "Champion's T4: 4/8, ilvl allows T1, T1 lvl 81 [75..79, 175..200]",
           "of Ruin T2: -",
@@ -194,7 +195,7 @@ describe("tierInfo on copied items", () => {
         ],
         "SpectreIncSpirit": [
           "Duke's T3: 3/8, ilvl allows T2, T1 lvl 82 [61..65]",
-          "Arcing T4: 4/9, ilvl allows T1, T1 lvl 75 [30.5..37.5]",
+          "Arcing T4: 4/9, ilvl allows T1, T1 lvl 75 [1..4 / 60..71]",
           "Opalescent T5: 5/11, ilvl allows T1, T1 lvl 70 [150..164]",
           "of Excitement T6: 6/6, ilvl allows T1, T1 lvl 79 [60..69]",
           "of the Tutor T5: 5/6, ilvl allows T2, T1 lvl 80 [46..50]",
@@ -228,6 +229,22 @@ describe("tierInfo on copied items", () => {
     `);
   });
 
+  it("keeps both numbers of a two number line apart", () => {
+    const item = parse(fixtures.FracturedItem.rawText);
+    const flaring = item.newMods.find((mod) => mod.info.name === "Flaring")!;
+
+    expect(tierInfo(item, flaring)?.best.ranges).toEqual([
+      [
+        { min: 26, max: 39 },
+        { min: 44, max: 66 },
+      ],
+    ]);
+    const t = (key: string, args: unknown[]) => `${key}: ${args.join(", ")}`;
+    expect(tierHint(t, item, flaring)?.lines[0]).toBe(
+      "filters.tier_best: 26–39 / 44–66, 75",
+    );
+  });
+
   it("caps the best tier by the item level", () => {
     const at = (itemLevel: number) => {
       const item = ring(itemLevel);
@@ -236,7 +253,7 @@ describe("tierInfo on copied items", () => {
     expect(at(54)).toEqual({
       tier: 5,
       count: 8,
-      best: { level: 54, ranges: [{ min: 120, max: 139 }] },
+      best: { level: 54, ranges: [[{ min: 120, max: 139 }]] },
       bestAtItemLevel: 1,
     });
     expect(at(53)?.bestAtItemLevel).toBe(2);
@@ -322,7 +339,7 @@ Siege Crossbow
 
     expect(hints(item)).toMatchInlineSnapshot(`
       [
-        "Razor-sharp T3: 3/9, ilvl allows T2, T1 lvl 75 [46..68.5]",
+        "Razor-sharp T3: 3/9, ilvl allows T2, T1 lvl 75 [34..51 / 58..86]",
         "of the Apt T4: 4/5, ilvl allows T1, T1 lvl 60 [35..35]",
       ]
     `);

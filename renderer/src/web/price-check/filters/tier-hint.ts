@@ -15,9 +15,11 @@ function rollText({ min, max }: { min: number; max: number }) {
 
 function describe(t: Translate, item: ParsedItem, info: TierInfo): string[] {
   const { best, bestAtItemLevel } = info;
-  const lines = [
-    t("filters.tier_best", [best.ranges.map(rollText).join(" / "), best.level]),
-  ];
+  // " / " parts the numbers of one stat line, " + " the lines of a hybrid modifier
+  const rolls = best.ranges
+    .map((line) => line.map(rollText).join(" / "))
+    .join(" + ");
+  const lines = [t("filters.tier_best", [rolls, best.level])];
   if (bestAtItemLevel > 1) {
     lines.push(t("filters.tier_reachable", [item.itemLevel, bestAtItemLevel]));
   }

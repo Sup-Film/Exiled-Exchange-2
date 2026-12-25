@@ -147,11 +147,15 @@ class Printer:
         self.blocks = blocks
         self.matchers = matchers
 
-    def lines(self, stats: list) -> list | None:
-        """Printed lines of a mod as [ref, min, max, ...], None when unsure."""
+    def lines(self, stats: list) -> tuple[list, list] | None:
+        """Printed lines of a mod, None when unsure.
+
+        The first list is [ref, min, max, ...]. The second has one entry per
+        line: None, or one [min, max] per number of a line with several.
+        """
         values = {stat_id: bounds for stat_id, bounds in stats}
         done = set()
-        lines = []
+        lines, numbers = [], []
         for stat_id, _ in stats:
             block = self.blocks.get(stat_id)
             if block is None:
@@ -172,10 +176,11 @@ class Printer:
             line = self.line(variants[variant], bounds)
             if line is None:
                 return None
-            lines += line
-        return lines or None
+            lines += line[0]
+            numbers.append(line[1])
+        return (lines, numbers) if lines else None
 
-    def line(self, variant: tuple, bounds: list) -> list | None:
+    def line(self, variant: tuple, bounds: list) -> tuple[list, list | None] | None:
         _, text, tokens = variant
         handlers = defaultdict(list)
         tokens = iter(tokens)
@@ -214,7 +219,10 @@ class Printer:
             printed = [[-high, -low] for low, high in printed]
         # the app reads a line with two numbers as their average
         low, high = (sum(ends) / len(printed) for ends in zip(*printed))
-        return [ref, number(low), number(high)]
+        each = None
+        if len(printed) > 1:
+            each = [[number(end) for end in ends] for ends in printed]
+        return [ref, number(low), number(high)], each
 
 
 class Templates:
@@ -309,7 +317,12 @@ def build(tables: Path, files: Path) -> dict:
         if index not in printed_rows:
             mod = mods[index]
             lines = printer.lines(mod["stats"])
-            printed_rows[index] = lines and [mod["level"], mod["name"], lines]
+            row = None
+            if lines:
+                row = [mod["level"], mod["name"], lines[0]]
+                if any(lines[1]):
+                    row.append(lines[1])
+            printed_rows[index] = row
         return printed_rows[index]
 
     def group(domain: int, base_tags: frozenset) -> list:
