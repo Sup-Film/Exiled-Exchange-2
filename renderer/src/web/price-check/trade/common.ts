@@ -16,6 +16,26 @@ export interface Account {
   };
 }
 
+const CURRENCY_CONVERSION: [string, string][] = [
+  ["greater-orb-of-transmutation", "G. transmute"],
+  ["perfect-orb-of-transmutation", "P. transmute"],
+  ["greater-orb-of-augmentation", "G. aug"],
+  ["perfect-orb-of-augmentation", "P. aug"],
+  ["greater-chaos-orb", "G. chaos"],
+  ["perfect-chaos-orb", "P. chaos"],
+  ["greater-regal-orb", "G. regal"],
+  ["perfect-regal-orb", "P. regal"],
+  ["greater-exalted-orb", "G. exalted"],
+  ["perfect-exalted-orb", "P. exalted"],
+];
+
+export const CONVERT_CURRENCY: Record<string, string> =
+  Object.fromEntries(CURRENCY_CONVERSION);
+
+export const CONVERT_CURRENCY_REV: Record<string, string> = Object.fromEntries(
+  CURRENCY_CONVERSION.map(([key, value]) => [value, key]),
+);
+
 export type TradeResponse<T> =
   | (T & { error?: null })
   | {
@@ -229,3 +249,8 @@ export function preventQueueCreation(policies: TradePolicy[]) {
     throw new RateLimitError(millis);
   }
 }
+// Disable since this is export for tests
+// eslint-disable-next-line @typescript-eslint/naming-convention
+export const __testExports = {
+  CURRENCY_CONVERSION,
+};
