@@ -30,7 +30,10 @@ export function findItems(opts: {
   // const lcFull = search.toLowerCase();
   // const fuzzy: { name: string; dist: number }[] = [];
   const out = [];
+  const seen = new Set<string>();
   for (const itemName of opts.itemNames()) {
+    // the lookup returns every record with this name at once
+    if (seen.has(itemName)) continue;
     const lcName = itemName.toLowerCase();
     if (
       lcSearch.every((part) => lcName.includes(part)) &&
@@ -38,7 +41,7 @@ export function findItems(opts: {
         lcName.split(/\s+/).some((part) => part.startsWith(lcLongestWord)))
     ) {
       const match = ITEM_BY_TRANSLATED(opts.namespace, itemName);
-      // facebreakers duplicated here cause we get 2 from by translated, then find another from generator
+      seen.add(itemName);
       out.push(...(match ?? []));
       if (out.length > MAX_RESULTS) return false;
     }

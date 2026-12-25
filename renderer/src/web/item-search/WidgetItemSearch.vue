@@ -46,7 +46,7 @@
         :ms="4000"
       />
       <item-search-core
-        v-else
+        v-show="showSearch"
         @select-item="addItem"
         @clear-selected-items="clearSelectedItems"
         show-clear
