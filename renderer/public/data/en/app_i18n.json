@@ -517,6 +517,11 @@
     "output_file_help": "Some info text",
     "record_count": "Session Rolls:"
   },
+  "counter": {
+    "name": "Counter",
+    "widget_name": "Widget name",
+    "enable_read_client_logs": "Client log access for counter widgets"
+  },
   "item_editor": {
     "save_type": "Save for: ",
     "caster_weapon": "Caster Weapons",

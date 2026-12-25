@@ -518,6 +518,11 @@
     "output_file_help": "ข้อความอธิบาย",
     "record_count": "จำนวนการทอยในเซสชัน:"
   },
+  "counter": {
+    "name": "ตัวนับ",
+    "widget_name": "ชื่อวิดเจ็ต",
+    "enable_read_client_logs": "การอ่าน log ของเกมสำหรับวิดเจ็ตตัวนับ"
+  },
   "item_editor": {
     "save_type": "บันทึกสำหรับ: ",
     "caster_weapon": "อาวุธสายเวท",
