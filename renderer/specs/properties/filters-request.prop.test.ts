@@ -259,6 +259,38 @@ describe("createTradeRequest over generated items", () => {
     expect(item.statsByType).toEqual(pristine.statsByType);
   });
 
+  const fourGold = Mageblood.rawText.replace(
+    /Legacy of (Silver|Quicksilver|Jade)/g,
+    "Legacy of Gold",
+  );
+
+  it("asks for four copies of any legacy when the only known one is unticked", () => {
+    const { item, preset } = priceCheck(fourGold);
+    const duplicates = preset.stats.find((s) =>
+      s.tradeId.includes("item.duplicates"),
+    )!;
+    expect(duplicates.roll!.min).toBe(3);
+    for (const stat of preset.stats)
+      stat.disabled = stat.statRef.startsWith("Legacy of");
+
+    const count = requestFor(preset, item).query.stats.find(
+      (g) => g.type === "count",
+    )!;
+    expect(count.value).toEqual({ min: 1 });
+    expect(count.filters.length).toBeGreaterThan(4);
+    expect(count.filters.every((f) => f.value?.min === 4)).toBe(true);
+  });
+
+  it("treats an emptied duplicates box as the item's own count", () => {
+    const { item, preset } = priceCheck(fourGold);
+    const expected = requestFor(preset, item);
+    const duplicates = preset.stats.find((s) =>
+      s.tradeId.includes("item.duplicates"),
+    )!;
+    duplicates.roll!.min = "";
+    expect(requestFor(preset, item)).toEqual(expected);
+  });
+
   it("carries the chosen listing type, currency, age and collapsing into the query", async () => {
     await fc.assert(
       fc.property(

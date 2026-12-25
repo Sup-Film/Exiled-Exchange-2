@@ -1986,8 +1986,9 @@ function buildMageBloodNotFilter(
   // );
 
   const knownCount = legacyOfStats.filter((s) => !s.disabled).length;
-  const dupCount =
-    (duplicateStat.roll!.min as number) ?? duplicateStat.roll!.value;
+  const { min, value } = duplicateStat.roll!;
+  // min is "" when the player empties the box
+  const dupCount = typeof min === "number" ? min : value;
   if (dupCount + knownCount > 4) {
     throw new Error(
       "not valid Mageblood, reduce duplicates or unselect a Legacy",
@@ -2062,9 +2063,9 @@ function buildMageBloodNotFilter(
   }
 
   // yuk, "hard cases", will be on edge of complexity possibly
-  // KNOWN 1 DUP 1, KNOWN 2 DUP 1, KNOWN 1 DUP 2
+  // KNOWN 1 DUP 1, KNOWN 2 DUP 1, KNOWN 1 DUP 2, KNOWN 0 DUP 1-3
 
-  if (dupCount !== 1 && dupCount !== 2) {
+  if (dupCount !== 1 && dupCount !== 2 && dupCount !== 3) {
     throw new Error(
       `Unsupported dupCount: ${dupCount}, this should be unreachable`,
     );
@@ -2082,14 +2083,15 @@ function buildMageBloodNotFilter(
     (m) => `${tradeId}|${m.value}`,
   );
 
-  if (dupCount === 1) {
+  // DUP 3 means four copies of one legacy
+  if (dupCount === 1 || dupCount === 3) {
     countFilter.value = {
       min: 1,
     };
     countFilter.filters.push(
       ...legacyTradeIds.map((id) => ({
         id,
-        value: { min: 2 },
+        value: { min: dupCount + 1 },
       })),
     );
     return countFilter;
