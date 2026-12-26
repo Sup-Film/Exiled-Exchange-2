@@ -183,7 +183,9 @@
         :aria-expanded="!statsVisibility.disabled"
         @click="statsVisibility.disabled = !statsVisibility.disabled"
       >
-        {{ t("price_summary.compare", [totalSelectedMods, stats.length]) }}
+        {{
+          t("price_summary.compare", [totalSelectedMods, comparedStats.length])
+        }}
         <i
           class="fas pl-1 text-xs"
           :class="
@@ -360,6 +362,10 @@ export default defineComponent({
       },
     );
 
+    // every crossbow search also asks for "not a cannon", which is no stat of mine
+    const comparedStats = computed(() =>
+      props.stats.filter((stat) => stat.hidden !== "filters.hide_not_cannon"),
+    );
     const showUnknownMods = computed(
       () =>
         props.item.unknownModifiers.length &&
@@ -421,8 +427,9 @@ export default defineComponent({
       showHidden,
       showFilterSources,
       editing,
+      comparedStats,
       totalSelectedMods: computed(() => {
-        return props.stats.filter((stat) => !stat.disabled).length;
+        return comparedStats.value.filter((stat) => !stat.disabled).length;
       }),
       filteredStats: computed(() => {
         if (showHidden.value) {

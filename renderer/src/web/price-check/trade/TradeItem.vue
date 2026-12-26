@@ -89,7 +89,7 @@
         >{{ t("You") }}</span
       >
       <span v-else class="font-sans text-xs">{{
-        showSeller === "ign" ? result.ign : result.accountName
+        (showSeller === "ign" && result.ign) || result.accountName
       }}</span>
       <span
         v-if="result.inDemand"

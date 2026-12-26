@@ -1849,8 +1849,14 @@ export function parseStatsFromMod(
     }
   }
 
+  const unknownLines =
+    item.rarity === ItemRarity.Unique &&
+    modifier.info.type === ModifierType.Skill
+      ? // every copy of the unique grants it, and the trade site may not list it
+        stat.value.filter((line) => !line.startsWith(_$.GRANTS_SKILL))
+      : stat.value;
   item.unknownModifiers.push(
-    ...stat.value.map((line) => ({
+    ...unknownLines.map((line) => ({
       text: line,
       type: modifier.info.type,
     })),

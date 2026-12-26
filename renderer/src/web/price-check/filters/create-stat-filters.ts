@@ -581,6 +581,7 @@ export function calculatedStatToFilter(
       dp,
       isNegated: false,
       tradeInvert: calc.stat.trade.inverted,
+      pair: rollPair(sources, roll.value),
       goodness,
     };
 
@@ -602,6 +603,21 @@ export function calculatedStatToFilter(
   hideNotVariableStat(filter, item);
 
   return filter;
+}
+
+function rollPair(
+  sources: StatCalculated["sources"],
+  average: number,
+): [number, number] | undefined {
+  const sum: [number, number] = [0, 0];
+  for (const { stat } of sources) {
+    if (!stat.roll?.pair) return;
+    sum[0] += stat.roll.pair[0];
+    sum[1] += stat.roll.pair[1];
+  }
+  // quality on the item scales the average, but not the numbers in its text
+  if (Math.abs((sum[0] + sum[1]) / 2 - average) > 0.01) return;
+  return sum;
 }
 
 function hideNotVariableStat(filter: StatFilter, item: ParsedItem) {

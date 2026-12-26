@@ -2,7 +2,7 @@
   <div class="flex items-center gap-x-1">
     <slot name="item">
       <div
-        v-if="showImg"
+        v-if="showImg && hasImg"
         class="flex shrink-0 items-center justify-center"
         :class="imgSize"
       >
@@ -10,7 +10,7 @@
       </div>
     </slot>
     <i
-      v-if="showArrow"
+      v-if="showArrow && (hasImg || $slots.item)"
       class="fas fa-arrow-right px-1 text-sm text-gray-600"
     ></i>
     <div class="overflow-hidden whitespace-nowrap">
@@ -113,6 +113,10 @@ export default defineComponent({
       props.price ? displayRounding(props.price.max, props.fraction) : "?",
     );
 
+    const hasImg = computed(
+      () => props.itemImg !== "" && props.itemImg !== "%NOT_FOUND%",
+    );
+
     const imgSize = computed(() => {
       if (!props.itemBase) return "w-8 h-8";
 
@@ -135,6 +139,7 @@ export default defineComponent({
     return {
       minText,
       maxText,
+      hasImg,
       imgSize,
       isRange: computed(() => {
         return minText.value !== maxText.value;

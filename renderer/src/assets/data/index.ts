@@ -193,6 +193,10 @@ async function loadItems(language: string) {
           const end = ndjson.indexOf("\n", start);
           const record = JSON.parse(ndjson.slice(start, end)) as BaseType;
           if (record.namespace !== ns || record[prop] !== name) break;
+          if (record.unique && record.icon === "%NOT_FOUND%") {
+            const base = ITEM_BY_REF("ITEM", record.unique.base)?.[0];
+            if (base) record.icon = base.icon;
+          }
           out.push(record);
           if (!record.disc && !record.unique) break;
           start = end + 1;

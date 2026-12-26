@@ -27,6 +27,8 @@ export interface ParsedStat {
     min: number;
     max: number;
     option?: number;
+    /** Both numbers of a stat like "Adds # to #", whose value is the average. */
+    pair?: [number, number];
   };
   fromAddedAugment?: BaseType;
 }
@@ -316,6 +318,7 @@ function parseRoll(
     min: number;
     max: number;
     option?: number;
+    pair?: [number, number];
   } = {
     unscalable: stat.unscalable,
     legacy: legacyStatRolls || undefined,
@@ -329,6 +332,9 @@ function parseRoll(
     ),
     option: found.matcher.value,
   };
+  if (combination.values.length === 2 && !found.matcher.negate) {
+    roll.pair = [combination.values[0].roll, combination.values[1].roll];
+  }
   return roll;
 }
 

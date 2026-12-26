@@ -8,6 +8,7 @@
       <ItemModifierText
         :text="stat.text"
         :roll="stat.roll"
+        :pair="stat.pair"
         :class="{ 'line-through': !stat.contributes }"
       />
       <div
@@ -78,7 +79,8 @@ const stats = computed(() => {
         contributes: false,
       };
     }
-    parsed = applyIncr(props.source.modifier.info, parsed) ?? parsed;
+    const scaled = applyIncr(props.source.modifier.info, parsed);
+    parsed = scaled ?? parsed;
     if (!parsed.roll) {
       return {
         text: parsed.translation.string,
@@ -91,6 +93,7 @@ const stats = computed(() => {
     return {
       text: parsed.translation.string,
       roll: roundRoll(rollValue, parsed.roll.dp),
+      pair: scaled ? undefined : parsed.roll.pair,
       contribution: contribution!,
       contributes: true,
     };

@@ -18,6 +18,7 @@ import { computed } from "vue";
 const props = defineProps<{
   text: string;
   roll?: number;
+  pair?: [number, number];
 }>();
 
 const parts = computed(() => {
@@ -32,7 +33,7 @@ const parts = computed(() => {
         res.push({ text: "#" });
       } else {
         res.push({
-          text: String(props.roll),
+          text: String(props.pair?.[idx] ?? props.roll),
           placeholder: true,
         });
       }

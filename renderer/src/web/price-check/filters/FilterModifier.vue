@@ -28,9 +28,13 @@
               ><item-modifier-text
                 :text="showShortText ? shortText : text"
                 :roll="roll?.value"
+                :pair="roll?.pair"
             /></span>
             <span class="search-text-full whitespace-pre-wrap"
-              ><item-modifier-text :text="text" :roll="roll?.value"
+              ><item-modifier-text
+                :text="text"
+                :roll="roll?.value"
+                :pair="roll?.pair"
             /></span>
           </div>
         </button>

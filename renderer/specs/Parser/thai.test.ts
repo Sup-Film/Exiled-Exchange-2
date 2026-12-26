@@ -5,6 +5,7 @@ import { init } from "@/assets/data";
 import { parseClipboard } from "@/parser/Parser";
 import { ModifierType } from "@/parser/modifiers";
 import { createFilters } from "@/web/price-check/filters/create-item-filters";
+import { initUiModFilters } from "@/web/price-check/filters/create-stat-filters";
 
 const rareAmulet = `ชนิดไอเทม: สร้อย
 ความหายาก: แรร์
@@ -61,6 +62,29 @@ Stellar Amulet
 เลเวลของ สกิลดาวตก ทุกสกิล +2
 `;
 
+const newUnique = `ชนิดไอเทม: หน้าไม้
+ความหายาก: ยูนิค
+Gatecrasher
+Sturdy Crossbow
+--------
+ความเสียหายกายภาพ: 12-70 (augmented)
+โอกาสปะทะคริติคอล: 5.00%
+จำนวนครั้งการโจมตีต่อวินาที: 1.45
+--------
+เลเวลไอเทม: 81
+--------
+ให้สกิล: จลนศาสตร์ล้นหลาม เลเวล 18
+--------
+{ ม็อดยูนิค — ความเสียหาย }
+เสริมความเสียหาย กายภาพ 1 ถึง 45(41-52)
+{ ม็อดยูนิค }
+เพิ่มความเร็วในการรีโหลด 12(7-14)%
+{ ม็อดยูนิค }
+บรรจุลูกศร เพิ่มเติม 1 ดอก
+{ ม็อดยูนิค }
+โอกาสบล็อค +25%
+`;
+
 function parse(clipboard: string) {
   return parseClipboard(clipboard)._unsafeUnwrap();
 }
@@ -97,6 +121,20 @@ describe("Parse Thai items", () => {
     ]);
     expect(item.isFractured).toBe(true);
     expect(item.unknownModifiers).toHaveLength(0);
+  });
+
+  it("reads a new unique whose skill the trade site does not list", () => {
+    const item = parse(newUnique);
+
+    expect(item.unknownModifiers).toEqual([]);
+    // it has no art of its own yet, so it borrows its base type's
+    expect(item.info.icon).toContain("/2HCrossbow03.png");
+
+    const damage = initUiModFilters(item, {
+      searchStatRange: 10,
+      defaultAllSelected: false,
+    }).find((filter) => filter.statRef === "Adds # to # Physical Damage")!;
+    expect(damage.roll).toMatchObject({ value: 23, pair: [1, 45] });
   });
 
   it("parses an uncut gem that has no item class line", () => {

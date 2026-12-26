@@ -116,6 +116,8 @@ export interface StatFilterRoll {
   tradeInvert?: boolean;
   dp: boolean;
   isNegated: boolean;
+  /** Both numbers to show in a text like "Adds # to #". */
+  pair?: [number, number];
   goodness?: number;
 }
 
