@@ -274,6 +274,7 @@
           >{{ t(hiddenLabel) }}</ui-toggle
         >
         <ui-toggle
+          v-if="editing"
           v-model="showFilterSources"
           class="ml-auto pt-2 text-gray-400"
           >{{ t("filters.mods_toggle") }}</ui-toggle

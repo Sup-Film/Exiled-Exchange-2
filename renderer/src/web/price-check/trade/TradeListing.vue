@@ -123,7 +123,7 @@
       {{ errorFix }}
     </div>
     <template #actions>
-      <button class="btn" @click="execSearch">{{ t("Retry") }}</button>
+      <button class="btn" @click="$emit('retry')">{{ t("Retry") }}</button>
       <button class="btn" @click="openTradeLink">{{ t("Browser") }}</button>
     </template>
   </ui-error-box>
@@ -182,9 +182,10 @@ export default defineComponent({
       required: true,
     },
   },
+  emits: ["retry"],
   setup(props) {
     const widget = computed(() => AppConfig<PriceCheckWidget>("price-check")!);
-    const { error, searchResult, groupedResults, search, cancel } =
+    const { error, done, searchResult, groupedResults, search, cancel } =
       useTradeApi();
     const { findPriceByQuery } = usePoeninja();
 
@@ -209,8 +210,9 @@ export default defineComponent({
     const outcome = computed<PriceOutcome>(() => {
       if (error.value) return { state: "error" };
       const list = searchResult.value;
-      if (list && !list.total) return { state: "empty" };
       const listings = groupedResults.value;
+      if (list && !listings.length && (done.value || !list.total))
+        return { state: "empty" };
       if (!list || !listings.length) return { state: "loading" };
 
       return {
@@ -218,11 +220,13 @@ export default defineComponent({
         total: list.total,
         inexact: list.inexact,
         summary: summarizePrices(
-          listings.map((res) => ({
-            id: res.id,
-            amount: res.priceAmount,
-            currency: res.priceCurrency,
-          })),
+          listings
+            .filter((res) => !res.gone)
+            .map((res) => ({
+              id: res.id,
+              amount: res.priceAmount,
+              currency: res.priceCurrency,
+            })),
           list.total,
           (currency) =>
             findPriceByQuery(getCurrencyDetailsId(currency))?.primaryValue,

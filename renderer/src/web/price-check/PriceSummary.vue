@@ -27,7 +27,8 @@
       <p class="text-xs text-gray-500">{{ t(":title") }}</p>
       <template v-if="found.summary">
         <p :class="$style.price">
-          {{ range }}
+          {{ manyForOne ? t(":pieces", [range]) : range }}
+          <template v-if="manyForOne">{{ "= 1 " }}</template>
           <currency-icon :currency="found.summary.currency" class="mr-1" />
           <span class="text-lg font-semibold capitalize">{{
             found.summary.currency
@@ -61,7 +62,8 @@ const props = defineProps<{
   stale: boolean;
   hasStats: boolean;
   canLoosen: boolean;
-  /** Set for stackable items whose price is per piece. */
+  /** The price is for one piece of a stackable item. */
+  perPiece: boolean;
   stackCount?: number;
 }>();
 
@@ -81,19 +83,30 @@ const view = computed(() => {
 });
 
 function amountText(value: number) {
+  if (value < 1)
+    return value.toLocaleString("en", { maximumSignificantDigits: 2 });
   const maximumFractionDigits = value < 10 ? 2 : value < 100 ? 1 : 0;
   return value.toLocaleString("en", { maximumFractionDigits });
 }
 
+/** "40 pieces = 1 Exalted" is easier to read than "0.025 Exalted". */
+const manyForOne = computed(
+  () => props.perPiece && found.value!.summary!.high < 1,
+);
+
 const range = computed(() => {
-  const { low, high } = found.value!.summary!;
+  const summary = found.value!.summary!;
+  const [low, high] = manyForOne.value
+    ? [1 / summary.high, 1 / summary.low]
+    : [summary.low, summary.high];
   const [from, to] = [amountText(low), amountText(high)];
   return from === to ? from : `${from}–${to}`;
 });
 
 const stackTotal = computed(() => {
   const { stackCount } = props;
-  if (!stackCount || stackCount < 2 || !found.value?.summary) return undefined;
+  if (!props.perPiece || !stackCount || stackCount < 2) return undefined;
+  if (!found.value?.summary) return undefined;
   return amountText(found.value.summary.low * stackCount);
 });
 
@@ -102,7 +115,9 @@ const steady = computed(() => found.value?.summary?.verdict === "steady");
 const note = computed(() => {
   const { total, inexact, summary } = found.value!;
   const count = `${total.toLocaleString("en")}${inexact ? "+" : ""}`;
-  return t(summary ? `:note_${summary.verdict}` : ":note_no_price", [count]);
+  if (!total) return t(":note_other_currency");
+  if (!summary) return t(":note_no_price", [count]);
+  return t(`:note_${summary.verdict}`, [count, summary.oddIds.size]);
 });
 </script>
 

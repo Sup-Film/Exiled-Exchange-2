@@ -5,7 +5,7 @@ export interface PriceSummary {
   currency: string;
   /** Listings far below the rest, usually bait. Left out of the range. */
   oddIds: Set<string>;
-  verdict: "bait" | "few" | "spread" | "steady";
+  verdict: "bait" | "few" | "few_sellers" | "spread" | "steady";
 }
 
 export type PriceOutcome =
@@ -26,6 +26,7 @@ interface Listing {
 
 const CHEAPEST_COUNT = 5;
 const FEW_LISTINGS = 5;
+const FEW_SELLERS = 3;
 const MAX_ODD = 3;
 const ODD_GAP = 2.5;
 const SPREAD_GAP = 1.5;
@@ -41,10 +42,13 @@ function mostCommonCurrency(listings: Listing[]): string {
   return best;
 }
 
-/** Counts the leading prices that sit far below a tight group of three. */
+/**
+ * Counts the leading prices that sit far below a tight group of three.
+ * The more sellers agree on a low price, the larger the gap has to be.
+ */
 function countOdd(sorted: number[]): number {
   for (let i = Math.min(MAX_ODD, sorted.length - 3); i > 0; i -= 1) {
-    const jumps = sorted[i] >= sorted[i - 1] * ODD_GAP;
+    const jumps = sorted[i] >= sorted[i - 1] * ODD_GAP * i;
     if (jumps && sorted[i + 2] <= sorted[i] * SPREAD_GAP) return i;
   }
   return 0;
@@ -81,6 +85,7 @@ export function summarizePrices(
   let verdict: PriceSummary["verdict"] = "steady";
   if (odd) verdict = "bait";
   else if (total < FEW_LISTINGS) verdict = "few";
+  else if (comparable.length < FEW_SELLERS) verdict = "few_sellers";
   else if (high > low * SPREAD_GAP) verdict = "spread";
 
   return {

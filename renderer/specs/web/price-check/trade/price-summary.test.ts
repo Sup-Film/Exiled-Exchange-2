@@ -50,12 +50,14 @@ describe("summarizePrices", () => {
     { name: "prices that climb evenly", prices: [1, 2, 4, 8, 16, 32] },
     { name: "a cheap one with too few others to compare", prices: [1, 16, 17] },
     { name: "small neighbouring prices", prices: [1, 2, 2, 3, 3] },
+    { name: "a price several sellers agree on", prices: [1, 1, 1, 3, 3, 3] },
   ])("does not call $name bait", ({ prices }) => {
     expect(summarize(prices)).toMatchObject({ low: 1, oddIds: [] });
   });
 
   it("warns when few are for sale or the prices are far apart", () => {
     expect(summarize([3, 9, 30])!.verdict).toBe("few");
+    expect(summarize([5], 300)!.verdict).toBe("few_sellers");
     expect(summarize([10, 12, 18, 25, 40], 300)!.verdict).toBe("spread");
   });
 

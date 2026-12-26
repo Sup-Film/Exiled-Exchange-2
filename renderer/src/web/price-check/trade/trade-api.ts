@@ -26,6 +26,7 @@ export function useTradeApi() {
   if (getCurrentScope()) onScopeDispose(() => current?.abort());
 
   const error = shallowRef<string | null>(null);
+  const done = shallowRef(false);
   const searchResult = shallowRef<SearchResult | null>(null);
   const fetchResults = shallowRef<PricingResult[]>([]);
 
@@ -68,6 +69,7 @@ export function useTradeApi() {
     const rows: PricingResult[] = shallowReactive([]);
     try {
       error.value = null;
+      done.value = false;
       searchResult.value = null;
       fetchResults.value = rows;
 
@@ -117,6 +119,8 @@ export function useTradeApi() {
       // some prices are better than none
       if (err instanceof RateLimitError && rows.length) return;
       error.value = (err as Error).message;
+    } finally {
+      if (!signal.aborted) done.value = true;
     }
   }
 
@@ -124,5 +128,5 @@ export function useTradeApi() {
     current?.abort();
   }
 
-  return { error, searchResult, groupedResults, search, cancel };
+  return { error, done, searchResult, groupedResults, search, cancel };
 }

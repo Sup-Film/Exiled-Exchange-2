@@ -469,8 +469,8 @@ export default defineComponent({
 
   button {
     transition:
-      color 150ms cubic-bezier(0.25, 1, 0.5, 1),
-      background-color 150ms cubic-bezier(0.25, 1, 0.5, 1);
+      color 150ms ease,
+      background-color 150ms ease;
   }
 
   :focus-visible {

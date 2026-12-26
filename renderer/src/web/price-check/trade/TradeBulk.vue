@@ -145,7 +145,7 @@
     <template #name>{{ t(":error") }}</template>
     <p>Error: {{ error }}</p>
     <template #actions>
-      <button class="btn" @click="execSearch">{{ t("Retry") }}</button>
+      <button class="btn" @click="$emit('retry')">{{ t("Retry") }}</button>
       <button class="btn" @click="openTradeLink">{{ t("Browser") }}</button>
     </template>
   </ui-error-box>
@@ -192,6 +192,7 @@ export default defineComponent({
       required: true,
     },
   },
+  emits: ["retry"],
   setup(props) {
     const widget = computed(() => AppConfig<PriceCheckWidget>("price-check")!);
     const { error, result, search, cancel } = useBulkApi();
@@ -218,12 +219,16 @@ export default defineComponent({
       if (error.value) return { state: "error" };
       const listed = result.value?.[selectedCurr.value].listed.value;
       if (!listed) return { state: "loading" };
-      if (!listed.total) return { state: "empty" };
+      const loaded = Object.values(result.value!).map(
+        (res) => res.listed.value,
+      );
+      if (loaded.every((res) => !res?.total)) return { state: "empty" };
 
       const listings = selectedResults.value.filter((res) => res != null);
       return {
         state: "found",
-        total: listed.total,
+        // the total is a guess when this currency is missing from the response
+        total: listings.length ? listed.total : 0,
         summary: summarizePrices(
           listings.map((res) => ({
             id: res.id,
@@ -256,6 +261,15 @@ export default defineComponent({
           selectedCurr.value =
             stableTotal > chaosTotal ? "xchgStable" : "xchgChaos";
         }
+      }
+
+      const totalOf = (curr: typeof selectedCurr.value) =>
+        result.value?.[curr].listed.value?.total ?? 0;
+      if (!totalOf(selectedCurr.value)) {
+        const busiest = (
+          ["xchgExalted", "xchgStable", "xchgChaos"] as const
+        ).toSorted((a, b) => totalOf(b) - totalOf(a))[0];
+        if (totalOf(busiest)) selectedCurr.value = busiest;
       }
     });
 

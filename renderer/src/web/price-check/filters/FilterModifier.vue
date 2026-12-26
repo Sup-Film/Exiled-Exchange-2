@@ -363,7 +363,11 @@ export default defineComponent({
       rangeText,
       startEditing() {
         ctx.emit("edit");
-        nextTick(() => inputMinEl.value?.focus());
+        const { min } = props.filter.roll!;
+        // focusing an empty input fills it, so open the one that has a number
+        nextTick(() =>
+          (typeof min === "number" ? inputMinEl : inputMaxEl).value?.focus(),
+        );
       },
       showDetails: computed(
         () =>

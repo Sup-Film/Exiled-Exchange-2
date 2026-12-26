@@ -9,7 +9,8 @@
         :stale="!doSearch"
         :has-stats="itemStats.length > 0"
         :can-loosen="itemStats.some((stat) => !stat.disabled)"
-        :stack-count="tradeAPI === 'bulk' ? item.stackSize?.value : undefined"
+        :per-piece="tradeAPI === 'bulk'"
+        :stack-count="item.stackSize?.value"
         @loosen="loosen"
       />
       <price-trend :item="item" :filters="itemFilters" />
@@ -25,6 +26,7 @@
         v-if="tradeAPI === 'trade' && searched"
         ref="tradeService"
         :class="{ [$style.stale]: !doSearch }"
+        @retry="retry"
         :filters="itemFilters"
         :stats="itemStats"
         :item="item"
@@ -33,6 +35,7 @@
         v-if="tradeAPI === 'bulk' && searched"
         ref="tradeService"
         :class="{ [$style.stale]: !doSearch }"
+        @retry="retry"
         :filters="itemFilters"
         :item="item"
       />
@@ -192,6 +195,8 @@ export default defineComponent({
         });
 
         if (
+          // `item` is watched deeply, editing its runes must not send requests
+          item === prevItem ||
           (!props.advancedCheck && !widget.value.smartInitialSearch) ||
           (props.advancedCheck && !widget.value.lockedInitialSearch)
         ) {
@@ -205,9 +210,7 @@ export default defineComponent({
             !CATEGORY_TO_TRADE_ID.has(item.category!) ||
             item.isUnidentified ||
             item.isVeiled ||
-            // `item` is watched deeply, editing its runes must not send requests
-            (item !== prevItem &&
-              itemStats.value.some((stat) => !stat.disabled)),
+            itemStats.value.some((stat) => !stat.disabled),
           );
         }
         searched.value =
@@ -293,6 +296,11 @@ export default defineComponent({
       );
     });
 
+    function retry() {
+      if (doSearch.value) tradeService.value!.execSearch();
+      else doSearch.value = true;
+    }
+
     /** Drops the modifier that is hardest to find on other items. */
     function loosen() {
       const bestTier = (stat: StatFilter) =>
@@ -366,6 +374,7 @@ export default defineComponent({
       showTip,
       noUniqueSelection,
       loosen,
+      retry,
       showSupportLinks,
       presets: computed(() =>
         presets.value.presets.map((preset) => ({
