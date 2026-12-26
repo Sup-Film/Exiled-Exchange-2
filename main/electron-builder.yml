@@ -1,11 +1,11 @@
 # Separate id and name: the original app can stay installed next to this one,
 # and updates come from this fork only.
-appId: "io.github.sup-film.exiled-exchange-2-thai"
+appId: "io.github.sup-film.exiled-exchange-2-plus"
 publish:
   provider: "github"
   owner: "Sup-Film"
   repo: "Exiled-Exchange-2"
-productName: "Exiled Exchange 2 Thai"
+productName: "Exiled Exchange 2 Plus"
 npmRebuild: false
 toolsets:
   appimage: 1.0.3

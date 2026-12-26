@@ -1,4 +1,4 @@
-# ![Perfect Jewelers Orb](./renderer/public/images/jeweler.png) Exiled Exchange 2 Thai
+# ![Perfect Jewelers Orb](./renderer/public/images/jeweler.png) Exiled Exchange 2 Plus
 
 An overlay that checks item prices in Path of Exile 2.
 
@@ -33,7 +33,7 @@ Menus are fully translated in English and Thai. The other languages are partly t
 
 ## Install
 
-Download `Exiled-Exchange-2-Thai-Setup-1.0.105.exe` from [Releases](https://github.com/Sup-Film/Exiled-Exchange-2/releases). It is the only official download for this fork.
+Download `Exiled-Exchange-2-Plus-Setup-1.0.105.exe` from [Releases](https://github.com/Sup-Film/Exiled-Exchange-2/releases). It is the only official download for this fork.
 
 The installer is not signed, so Windows may warn you about an unknown publisher. Select **More info**, then **Run anyway**.
 
