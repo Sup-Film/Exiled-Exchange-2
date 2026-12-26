@@ -16,6 +16,9 @@ const FIRE_DAMAGE = "explicit.stat_709508406";
 const ATTRIBUTE_REQUIREMENTS = "explicit.stat_3639275092";
 const ENERGY_SHIELD = "explicit.stat_3489782002";
 const COLD_RESISTANCE = "explicit.stat_4220027924";
+const BOLTS = "explicit.stat_1967051901";
+const LESS_SPEED = "explicit.stat_2146799605";
+const POISON = "explicit.stat_3301100256";
 
 const myRing = `Item Class: Rings
 Rarity: Rare
@@ -160,6 +163,39 @@ describe("comparing a listed item with mine", () => {
     });
     expect(compare(myRing, raised)).toEqual([
       ["10% increased Attribute Requirements", 30, "worse"],
+    ]);
+  });
+
+  it.each([
+    {
+      name: "a stat that hides its number in words",
+      mine: "Loads 2 additional bolts",
+      theirs: ["Loads an additional bolt", BOLTS, 1] as Line,
+    },
+    {
+      name: "a stat whose sign the site and the item text disagree on",
+      mine: "19(10-20)% less Movement Speed",
+      theirs: ["19% less Movement Speed", LESS_SPEED, 20] as Line,
+    },
+  ])("gives no difference for $name", ({ mine, theirs }) => {
+    const item = myRing + `{ Suffix Modifier "Test" (Tier: 1) }\n${mine}\n`;
+    const listed = listing({
+      explicit: [theirs, ["+70 to maximum Life", LIFE, 70]],
+    });
+    expect(compare(item, listed)).toEqual([
+      ["+70 to maximum Life", -10, "worse"],
+    ]);
+  });
+
+  it("counts a shorter Poison on you as better", () => {
+    const mine = `{ Suffix Modifier "Test" (Tier: 1) }
+20(15-20)% reduced Poison Duration on you
+`;
+    const theirs = listing({
+      explicit: [["30% reduced Poison Duration on you", POISON, -30]],
+    });
+    expect(compare(myRing + mine, theirs)).toEqual([
+      ["30% reduced Poison Duration on you", 10, "better"],
     ]);
   });
 

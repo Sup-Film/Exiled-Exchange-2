@@ -250,10 +250,10 @@ describe("item tooltip", () => {
             wanted.push(
               s.tier ? `Unidentified (Tier ${s.tier})` : "item.unidentified",
             );
-          if (s.twice) wanted.push("Twice Corrupted");
-          else if (s.corrupted) wanted.push("Corrupted");
-          if (s.duplicated) wanted.push("Mirrored");
-          if (s.sanctified) wanted.push("Sanctified");
+          if (s.twice) wanted.push("item.twice_corrupted");
+          else if (s.corrupted) wanted.push("item.corrupted");
+          if (s.duplicated) wanted.push("item.mirrored");
+          if (s.sanctified) wanted.push("item.sanctified");
           expect(displayItem!.itemTags!.map((t) => t.text)).toEqual(wanted);
         },
       ),

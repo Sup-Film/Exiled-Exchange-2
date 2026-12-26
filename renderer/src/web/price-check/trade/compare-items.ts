@@ -73,13 +73,18 @@ function compareProps(mine: ParsedItem, theirs: DisplayItem, diffs: ItemDiffs) {
   // The trade site gives DPS and defences at 20% quality, which an item that
   // can no longer be changed only reaches if it already has it.
   const reachable = !theirs.locked || num(quality) >= 20;
+  // My sheet shows rounded damage, so the very same item can be this far off
+  // once quality and attack speed are multiplied in.
+  const tolerance = weapon ? 1.1 * (mine.weaponAS ?? 1) + 0.5 : 1;
   const compareAtQuality = (text: string, own: number | undefined) => {
     const line = find(text);
     if (!line || !own || !reachable) return;
     const delta = Math.round(num(line) - own);
-    // the site rounds each damage roll, so 1 apart can be the very same item
     diffs.set(line, {
-      ...lineDiff(Math.abs(delta) > 1 ? delta : 0, StatBetter.PositiveRoll),
+      ...lineDiff(
+        Math.abs(delta) > tolerance ? delta : 0,
+        StatBetter.PositiveRoll,
+      ),
       atQuality: true,
     });
   };
@@ -162,6 +167,10 @@ function lineValue(
   let value = shown;
   if (sign) {
     value = Math.abs(shown) * sign * (stat.trade.inverted ? -1 : 1);
+    // The site signs some "less" stats as positive while the parser does not.
+    const reduced = /\b(?:reduced|less|fewer|slower)\b/i.test(line.text);
+    const twoWordings = stat.matchers.some((m) => m.negate);
+    if (twoWordings && shown > 0 && reduced !== value < 0) return;
   } else if (stat.trade.inverted || stat.matchers.some((m) => m.negate)) {
     // the words may say "reduced", and nothing else tells the sign
     return;
@@ -223,6 +232,11 @@ function compareMods(mine: ParsedItem, theirs: DisplayItem, diffs: ItemDiffs) {
   for (const [ref, group] of shared) {
     const { stat, value: own } = totals.get(ref)!;
     if (!ref.includes("#")) {
+      // "an additional bolt" is worded without its number, "2 additional" is not
+      const hidesNumber = stat.matchers.some(
+        (m) => m.string.includes("#") || m.value != null || m.negate,
+      );
+      if (hidesNumber) continue;
       for (const line of group) diffs.set(line, { delta: 0, verdict: "same" });
       continue;
     }
