@@ -5,21 +5,27 @@
     @mouseenter="isHovered = true"
     @mouseleave="isHovered = false"
   >
-    <td class="whitespace-nowrap px-2">
-      <span
-        :class="{
-          'line-through': false,
-        }"
-        >{{ result.priceAmount }} {{ result.priceCurrency
-        }}{{
-          result.normalizedPriceCurrency &&
-          result.priceCurrency !== result.normalizedPriceCurrency.id &&
-          result.priceCurrency !== "divine" &&
-          result.normalizedPrice
-            ? ` (${result.normalizedPrice} ${result.normalizedPriceCurrency.abbrev})`
-            : ""
-        }}</span
-      >
+    <td class="h-9 whitespace-nowrap px-2">
+      <span v-if="!result.priceAmount" class="text-gray-500">{{
+        t("price_summary.no_price")
+      }}</span>
+      <template v-else>
+        <currency-icon :currency="result.priceCurrency" class="mr-1.5" />
+        <span class="tabular-nums" :class="{ 'text-gray-500': odd }">
+          <b class="font-semibold">{{ result.priceAmount }}</b>
+          <span class="capitalize">{{ ` ${result.priceCurrency}` }}</span>{{
+            result.normalizedPriceCurrency &&
+            result.priceCurrency !== result.normalizedPriceCurrency.id &&
+            result.priceCurrency !== "divine" &&
+            result.normalizedPrice
+              ? ` (${result.normalizedPrice} ${result.normalizedPriceCurrency.abbrev})`
+              : ""
+          }}</span
+        >
+      </template>
+      <span v-if="odd" class="ml-2 text-xs text-warn">{{
+        t("price_summary.odd")
+      }}</span>
       <span
         v-if="result.listedTimes > 2"
         class="-mr-2 rounded bg-gray-400 px-1 text-gray-800"
@@ -49,7 +55,7 @@
       {{ result.quality }}
     </td>
     <td class="whitespace-nowrap pl-4 pr-2">
-      <div class="inline-flex items-center">
+      <div class="flex items-center">
         <div
           class="account-status"
           :class="
@@ -76,7 +82,7 @@
         >{{ t("Gone") }}</span
       >
     </td>
-    <td v-if="showSeller" class="whitespace-nowrap px-2">
+    <td v-if="showSeller" class="w-full max-w-0 truncate px-2">
       <span
         v-if="result.isMine"
         class="rounded bg-gray-400 px-1 text-gray-800"
@@ -99,7 +105,11 @@
   </tr>
   <div ref="content">
     <!-- isHovered is mostly used here to prevent tooltip from rendering on initial load, tooltip is kinda expensive to mount -->
-    <tooltip-item :result="result" v-if="isHovered" />
+    <tooltip-item
+      class="font-poe-sc text-sm"
+      :result="result"
+      v-if="isHovered"
+    />
   </div>
 </template>
 
@@ -122,11 +132,12 @@ import "tippy.js/dist/tippy.css";
 import { AppConfig } from "@/web/Config";
 import { ItemCategory } from "@/parser";
 import TooltipItem from "./TooltipItem.vue";
+import CurrencyIcon from "./CurrencyIcon.vue";
 import { GEM, GRANTS_REAL_SKILL } from "@/parser/meta";
 
 export default defineComponent({
   name: "TradeItem",
-  components: { TooltipItem },
+  components: { TooltipItem, CurrencyIcon },
   props: {
     result: {
       type: Object as PropType<
@@ -139,6 +150,11 @@ export default defineComponent({
     item: {
       type: Object as PropType<ParsedItem>,
       required: true,
+    },
+    /** Far cheaper than the rest, so it is probably not a real offer. */
+    odd: {
+      type: Boolean,
+      default: false,
     },
     showSeller: {
       type: [Boolean, String] as PropType<PriceCheckWidget["showSeller"]>,

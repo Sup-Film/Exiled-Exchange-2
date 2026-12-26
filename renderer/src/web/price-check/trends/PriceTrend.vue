@@ -110,18 +110,6 @@
       </div>
     </div>
   </div>
-  <div
-    v-else-if="!item.info.craftable"
-    class="flex items-center pb-4"
-    style="min-height: 3rem"
-  >
-    <item-quick-price
-      class="flex-1 justify-center text-base"
-      currency-text
-      :item-img="item.info.icon"
-      :item-base="item.info"
-    />
-  </div>
 </template>
 
 <script lang="ts">

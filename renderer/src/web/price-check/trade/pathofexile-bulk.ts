@@ -1,4 +1,5 @@
 import { DateTime } from "luxon";
+import { AppConfig } from "@/web/Config";
 import {
   Account,
   getTradeEndpoint,
@@ -103,8 +104,10 @@ function toPricingResult(
   return {
     id: result.id,
     relativeDate:
-      DateTime.fromISO(result.listing.indexed).toRelative({ style: "short" }) ??
-      "",
+      DateTime.fromISO(result.listing.indexed).toRelative({
+        style: "short",
+        locale: AppConfig().language,
+      }) ?? "",
     exchangeAmount: result.listing.offers[offer].exchange.amount,
     itemAmount: result.listing.offers[offer].item.amount,
     stock: result.listing.offers[offer].item.stock,

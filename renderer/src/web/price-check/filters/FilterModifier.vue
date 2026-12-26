@@ -16,12 +16,13 @@
             class="w-5"
             :class="{
               'far fa-square text-gray-500': isDisabled,
-              'fas fa-check-square': !isDisabled,
+              'fas fa-check-square text-accent': !isDisabled,
             }"
           ></i>
           <div
             class="search-text relative mr-1 flex min-w-0 flex-1"
-            style="line-height: 1rem"
+            :class="{ 'text-gray-500': isDisabled }"
+            style="line-height: 1.25rem"
           >
             <span class="truncate"
               ><item-modifier-text
@@ -51,7 +52,19 @@
           <div v-if="showQ20Notice" :class="$style['qualityLabel']">
             {{ t("item.prop_quality", [calcQuality]) }}
           </div>
-          <div class="flex gap-x-px">
+          <template v-if="!editing">
+            <filter-modifier-tiers :filter="filter" :item="item" />
+            <button
+              v-if="showInputs && !isDisabled && rangeText"
+              type="button"
+              class="whitespace-nowrap rounded-full bg-gray-900 px-2 text-xs leading-5 text-gray-400 hover:text-gray-200"
+              :title="t('price_summary.edit')"
+              @click="startEditing"
+            >
+              {{ rangeText }}
+            </button>
+          </template>
+          <div v-if="editing && showInputs" class="flex gap-x-px">
             <input
               :class="$style['rollInput']"
               :placeholder="t('min')"
@@ -59,7 +72,6 @@
               :max="roll?.bounds?.max"
               :step="changeStep"
               type="number"
-              v-if="showInputs"
               ref="inputMinEl"
               v-model.number="inputMin"
               @focus="inputFocus($event, 'min')"
@@ -73,7 +85,6 @@
               :max="roll?.bounds?.max"
               :step="changeStep"
               type="number"
-              v-if="showInputs"
               ref="inputMaxEl"
               v-model.number="inputMax"
               @focus="inputFocus($event, 'max')"
@@ -83,7 +94,7 @@
           </div>
         </div>
       </div>
-      <div class="flex">
+      <div v-if="showDetails" class="flex">
         <div class="flex w-5 items-start">
           <ui-popover
             v-if="isHidden"
@@ -114,7 +125,11 @@
                 filter.sources.length > 1 ? ` x ${filter.sources.length}` : null
               }}</span
             >
-            <filter-modifier-tiers :filter="filter" :item="item" />
+            <filter-modifier-tiers
+              v-if="editing"
+              :filter="filter"
+              :item="item"
+            />
             <filter-modifier-item-has-empty
               :filter="filter"
               v-if="tradeId === 'item.has_empty_modifier'"
@@ -127,7 +142,7 @@
         </div>
 
         <stat-roll-slider
-          v-if="roll && roll.bounds"
+          v-if="editing && roll && roll.bounds"
           class="mr-4"
           style="width: 12.5rem"
           v-model="sliderValue"
@@ -135,7 +150,7 @@
           :dp="roll.dp"
           :bounds="roll.bounds"
         />
-        <div style="width: calc(2 * 3rem + 1px)" />
+        <div v-if="editing" style="width: calc(2 * 3rem + 1px)" />
       </div>
     </div>
     <div class="flex flex-col">
@@ -176,7 +191,7 @@ export default defineComponent({
     UiPopover,
     FilterModifierItemIsElemental,
   },
-  emits: ["submit"],
+  emits: ["submit", "edit"],
   props: {
     filter: {
       type: Object as PropType<StatFilter>,
@@ -187,6 +202,11 @@ export default defineComponent({
       required: true,
     },
     showSources: {
+      type: Boolean,
+      required: true,
+    },
+    /** Shows the inputs, off by default to keep each modifier on one line. */
+    editing: {
       type: Boolean,
       required: true,
     },
@@ -321,8 +341,39 @@ export default defineComponent({
 
     const { t } = useI18n();
 
+    const rangeText = computed(() => {
+      const { min, max } = props.filter.roll!;
+      const hasMin = typeof min === "number";
+      const hasMax = typeof max === "number";
+      if (hasMin && hasMax) return min === max ? `= ${min}` : `${min}–${max}`;
+      if (hasMin) return `≥ ${min}`;
+      return hasMax ? `≤ ${max}` : "";
+    });
+
+    // tags a player must not miss, for example Fractured
+    const showNotableTag = computed(
+      () =>
+        showTag.value &&
+        props.filter.tag !== FilterTag.Pseudo &&
+        props.filter.tag !== FilterTag.Explicit,
+    );
+
     return {
       t,
+      rangeText,
+      startEditing() {
+        ctx.emit("edit");
+        nextTick(() => inputMinEl.value?.focus());
+      },
+      showDetails: computed(
+        () =>
+          props.editing ||
+          props.filter.hidden != null ||
+          showNotableTag.value ||
+          ["item.has_empty_modifier", "item.elemental_dps"].includes(
+            props.filter.tradeId[0],
+          ),
+      ),
       showTag,
       showAugmentNotice,
       showQ20Notice,
@@ -400,15 +451,18 @@ export default defineComponent({
 
 <style lang="postcss" module>
 .filter {
-  @apply py-2;
-  @apply border-b border-gray-700;
+  @apply rounded-lg px-1 py-1.5;
   display: flex;
   position: relative;
+
+  &:hover {
+    @apply bg-gray-900;
+  }
 }
 
 .rollInput {
-  @apply bg-gray-900;
-  @apply text-gray-300;
+  @apply bg-gray-700;
+  @apply text-gray-200;
   @apply text-center;
   @apply w-12;
   @apply px-1;
@@ -422,7 +476,7 @@ export default defineComponent({
   }
 
   &::placeholder {
-    @apply text-gray-700;
+    @apply text-gray-600;
     font-size: 0.8125rem;
   }
 
@@ -449,7 +503,7 @@ export default defineComponent({
     theme("colors.gray.800"),
     theme("colors.gray.900")
   );
-  @apply -mx-4 px-4;
+  @apply px-4;
   position: absolute;
   top: 100%;
   left: 0;
@@ -550,7 +604,7 @@ export default defineComponent({
   @apply bg-purple-600 text-purple-100;
 }
 .tag-pseudo {
-  @apply bg-gray-700 text-black;
+  @apply bg-gray-700 text-gray-400;
 }
 
 .tag-added-rune {

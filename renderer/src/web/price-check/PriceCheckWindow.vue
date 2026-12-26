@@ -1,7 +1,7 @@
 <template>
   <div
     style="top: 0; left: 0; height: 100%; width: 100%; position: absolute"
-    class="pointer-events-none flex h-full grow"
+    class="price-check-theme pointer-events-none flex h-full grow"
     :class="{
       'flex-row': clickPosition === 'stash',
       'flex-row-reverse': clickPosition === 'inventory',
@@ -14,13 +14,15 @@
     ></div>
     <div
       id="price-window"
-      class="layout-column pointer-events-auto shrink-0 text-gray-200"
-      style="width: 28.75rem"
+      class="pointer-events-auto my-2 flex shrink-0 flex-col self-start rounded-xl border border-gray-700 bg-gray-800 text-gray-200 shadow-lg"
+      style="width: 28.75rem; max-height: calc(100% - 1rem)"
     >
       <AppTitleBar
         @close="closePriceCheck"
         @click="openLeagueSelection"
         :title="title"
+        class="shrink-0 px-2 pt-1"
+        style="background: none"
       >
         <ui-popover
           v-if="stableOrbCost && xchgRateCurrency?.id"
@@ -53,7 +55,7 @@
         <i v-else-if="xchgRateLoading()" class="fas fa-dna fa-spin px-2" />
         <div v-else class="w-8" />
       </AppTitleBar>
-      <div class="layout-column min-h-0 grow bg-gray-800">
+      <div class="flex min-h-0 flex-col">
         <background-info />
         <check-position-circle
           v-if="showCheckPos"
@@ -91,7 +93,7 @@
             :advanced-check="advancedCheck"
           />
         </template>
-        <div v-if="isBrowserShown" class="truncate bg-gray-900 px-6 py-2">
+        <div v-if="isBrowserShown" class="truncate px-6 py-2">
           <i18n-t keypath="app.toggle_browser_hint" tag="div">
             <span class="rounded bg-gray-400 px-1 text-gray-900">{{
               overlayKey
@@ -450,3 +452,67 @@ export default defineComponent({
   },
 });
 </script>
+
+<style lang="postcss">
+.price-check-theme {
+  --gray-200: 249 251 255;
+  --gray-300: 222 222 228;
+  --gray-400: 201 201 208;
+  --gray-500: 163 163 170;
+  --gray-600: 132 132 141;
+  --gray-700: 46 46 54;
+  --gray-800: 17 17 20;
+  --gray-900: 27 27 32;
+  color-scheme: dark;
+  font-family:
+    "Segoe UI Variable Text", "Segoe UI", "Leelawadee UI", system-ui, sans-serif;
+
+  button {
+    transition:
+      color 150ms cubic-bezier(0.25, 1, 0.5, 1),
+      background-color 150ms cubic-bezier(0.25, 1, 0.5, 1);
+  }
+
+  :focus-visible {
+    outline: 2px solid theme("colors.accent");
+    outline-offset: 1px;
+  }
+
+  .btn {
+    @apply rounded-full px-3 py-1.5 text-gray-300;
+
+    &:hover {
+      @apply text-gray-200;
+      background: #3a3a44;
+    }
+  }
+
+  .table-stripped tbody tr {
+    @apply border-t border-gray-700;
+
+    &:nth-child(odd) {
+      background: none;
+    }
+
+    &:hover {
+      @apply bg-gray-900;
+    }
+  }
+
+  .tippy-box[data-theme~="light"] {
+    @apply rounded-lg border border-gray-700 bg-gray-900 text-gray-200 shadow-lg;
+
+    > .tippy-arrow {
+      @apply text-gray-700;
+    }
+  }
+
+  ::-webkit-scrollbar {
+    width: 0.5rem;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply rounded-full bg-gray-700 shadow-none;
+  }
+}
+</style>

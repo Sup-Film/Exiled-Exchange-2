@@ -104,7 +104,7 @@ export default defineComponent({
   @apply border-gray-500;
 }
 .type-fire {
-  @apply text-fire;
+  @apply text-red-400;
 }
 .type-fire.selected {
   @apply border-fire;

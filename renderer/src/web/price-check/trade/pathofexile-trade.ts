@@ -9,6 +9,7 @@ import {
 } from "../filters/interfaces";
 import { setProperty as propSet } from "dot-prop";
 import { DateTime } from "luxon";
+import { AppConfig } from "@/web/Config";
 import {
   Account,
   getTradeEndpoint,
@@ -1395,6 +1396,7 @@ export async function requestResults(
       relativeDate:
         DateTime.fromISO(result.listing.indexed).toRelative({
           style: "short",
+          locale: AppConfig().language,
         }) ?? "",
       priceAmount: result.listing.price?.amount ?? 0,
       priceCurrency,

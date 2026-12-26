@@ -1,25 +1,25 @@
 <template>
-  <div class="filter-name">
-    <button
-      class="overflow-hidden text-ellipsis rounded border px-2"
-      :class="{
-        'border-gray-500': showAsActive,
-        'border-gray-900': !showAsActive,
-      }"
-      @click="toggleAccuracy"
-    >
-      {{ label }}
-    </button>
-    <button v-if="filters.corrupted" class="px-2" @click="toggleCorrupted">
-      <span v-if="!filters.corrupted.value" class="text-gray-600">{{
-        t("item.not_corrupted")
-      }}</span>
-      <span v-else-if="filters.corrupted.twice" class="text-red-500">{{
-        t("item.twice_corrupted")
-      }}</span>
-      <span v-else class="text-red-500">{{ t("item.corrupted") }}</span>
-    </button>
-  </div>
+  <button
+    v-if="filters.searchRelaxed"
+    class="max-w-full truncate rounded-lg border bg-gray-900 px-2 leading-6"
+    :class="showAsActive ? 'border-gray-600' : 'border-transparent'"
+    @click="toggleAccuracy"
+  >
+    {{ label }}
+  </button>
+  <button
+    v-if="filters.corrupted"
+    class="whitespace-nowrap rounded-lg bg-gray-900 px-2 leading-6"
+    @click="toggleCorrupted"
+  >
+    <span v-if="!filters.corrupted.value" class="text-gray-500">{{
+      t("item.not_corrupted")
+    }}</span>
+    <span v-else-if="filters.corrupted.twice" class="text-red-400">{{
+      t("item.twice_corrupted")
+    }}</span>
+    <span v-else class="text-red-400">{{ t("item.corrupted") }}</span>
+  </button>
 </template>
 
 <script lang="ts">
@@ -96,13 +96,3 @@ export default defineComponent({
   },
 });
 </script>
-
-<style lang="postcss">
-.filter-name {
-  @apply mb-2 rounded bg-gray-900;
-  line-height: 1.25rem;
-  display: flex;
-  justify-content: space-between;
-  white-space: nowrap;
-}
-</style>

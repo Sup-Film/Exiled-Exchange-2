@@ -1,17 +1,12 @@
 <template>
-  <div v-if="!error" class="layout-column min-h-0" style="height: auto">
-    <div class="mb-2 flex pl-2">
-      <div class="mr-2 flex items-baseline text-gray-500">
-        <span class="mr-1">{{ t(":matched") }}</span>
-        <span v-if="!list" class="text-gray-600">...</span>
-        <span v-else>{{ list.total }}{{ list.inexact ? "+" : "" }}</span>
-      </div>
+  <div v-if="!error">
+    <div class="flex items-center gap-x-2 px-1 pb-1 text-gray-500">
+      <h2 class="flex-1">{{ t("price_summary.cheapest") }}</h2>
       <online-filter v-if="list" :filters="filters" api="trade" />
-      <div class="flex-1"></div>
       <trade-links v-if="list" :get-link="makeTradeLink" />
     </div>
 
-    <div class="layout-column overflow-y-auto overflow-x-hidden">
+    <div>
       <table class="table-stripped w-full">
         <thead>
           <tr class="text-left">
@@ -51,8 +46,8 @@
             </th>
           </tr>
         </thead>
-        <tbody style="overflow: scroll">
-          <template v-for="(result, idx) in groupedResults">
+        <tbody>
+          <template v-for="(result, idx) in rows">
             <tr v-if="!result" :key="idx">
               <td colspan="100" class="text-transparent">***</td>
             </tr>
@@ -61,6 +56,7 @@
               :key="result.id"
               :result="result"
               :item="item"
+              :odd="oddIds?.has(result.id)"
               :show-seller="showSeller"
               :item-level="filters.itemLevel"
               :quality="filters.quality"
@@ -68,6 +64,18 @@
           </template>
         </tbody>
       </table>
+      <button
+        v-if="moreCount > 0"
+        class="px-1 py-2 text-gray-500 hover:text-gray-200"
+        :aria-expanded="expanded"
+        @click="expanded = !expanded"
+      >
+        {{
+          expanded
+            ? t("price_summary.less")
+            : t("price_summary.more", [moreCount])
+        }}
+      </button>
       <!-- LIKELY PRICE FIXED -->
       <div
         v-if="isLikelyPriceFixed"
@@ -130,6 +138,7 @@ import {
   ref,
   onMounted,
   onUnmounted,
+  watch,
 } from "vue";
 import { useI18nNs } from "@/web/i18n";
 import UiErrorBox from "@/web/ui/UiErrorBox.vue";
@@ -145,8 +154,11 @@ import TradeItem from "./TradeItem.vue";
 import { useTradeApi } from "./trade-api";
 import { GEM, GRANTS_REAL_SKILL } from "@/parser/meta";
 import ExtractionValue from "./ExtractionValue.vue";
+import { summarizePrices, type PriceOutcome } from "./price-summary";
+import { getCurrencyDetailsId } from "../trends/getDetailsId";
+import { usePoeninja } from "@/web/background/Prices";
 
-const SHOW_RESULTS = 20;
+const SHOW_RESULTS = 5;
 
 export default defineComponent({
   components: {
@@ -172,7 +184,9 @@ export default defineComponent({
   },
   setup(props) {
     const widget = computed(() => AppConfig<PriceCheckWidget>("price-check")!);
-    const { error, searchResult, groupedResults, search } = useTradeApi();
+    const { error, searchResult, groupedResults, search, cancel } =
+      useTradeApi();
+    const { findPriceByQuery } = usePoeninja();
 
     const showBrowser = inject<(url: string) => void>("builtin-browser")!;
 
@@ -183,6 +197,38 @@ export default defineComponent({
         ? `https://${getTradeEndpoint()}/trade2/search/poe2/${props.filters.trade.league}/${searchResult.value.id}`
         : `https://${getTradeEndpoint()}/trade2/search/poe2/${props.filters.trade.league}?q=${JSON.stringify(createTradeRequest(props.filters, props.stats, props.item))}`;
     }
+
+    const expanded = ref(false);
+    watch(
+      () => props.item,
+      () => {
+        expanded.value = false;
+      },
+    );
+
+    const outcome = computed<PriceOutcome>(() => {
+      if (error.value) return { state: "error" };
+      const list = searchResult.value;
+      if (list && !list.total) return { state: "empty" };
+      const listings = groupedResults.value;
+      if (!list || !listings.length) return { state: "loading" };
+
+      return {
+        state: "found",
+        total: list.total,
+        inexact: list.inexact,
+        summary: summarizePrices(
+          listings.map((res) => ({
+            id: res.id,
+            amount: res.priceAmount,
+            currency: res.priceCurrency,
+          })),
+          list.total,
+          (currency) =>
+            findPriceByQuery(getCurrencyDetailsId(currency))?.primaryValue,
+        ),
+      };
+    });
 
     // Shift Key Detection
     const isShiftPressed = ref(false);
@@ -212,14 +258,24 @@ export default defineComponent({
     return {
       t,
       list: searchResult,
-      groupedResults: computed(() => {
-        return [
-          ...groupedResults.value,
-          ...(groupedResults.value.length < SHOW_RESULTS
-            ? Array<undefined>(SHOW_RESULTS - groupedResults.value.length)
-            : []),
-        ];
+      groupedResults,
+      outcome,
+      oddIds: computed(() =>
+        outcome.value.state === "found"
+          ? outcome.value.summary?.oddIds
+          : undefined,
+      ),
+      rows: computed(() => {
+        // empty rows hold the space, so the list does not jump when it loads
+        if (outcome.value.state === "loading")
+          return Array<undefined>(SHOW_RESULTS).fill(undefined);
+        return expanded.value
+          ? groupedResults.value
+          : groupedResults.value.slice(0, SHOW_RESULTS);
       }),
+      moreCount: computed(() => groupedResults.value.length - SHOW_RESULTS),
+      expanded,
+      cancel,
       execSearch: () => {
         search(props.filters, props.stats, props.item);
       },
@@ -284,14 +340,9 @@ export default defineComponent({
 
 <style lang="postcss">
 .trade-table-heading {
-  @apply sticky top-0;
-  @apply bg-gray-800;
+  @apply text-xs font-normal text-gray-500;
   @apply m-0 p-0;
   @apply whitespace-nowrap;
-
-  & > div {
-    @apply border-b border-gray-700;
-  }
 }
 
 .account-status {

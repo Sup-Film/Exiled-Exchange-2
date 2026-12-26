@@ -17,7 +17,7 @@
     <button
       v-else
       @click="open(true)"
-      class="rounded bg-gray-700 px-2 text-gray-400"
+      class="rounded-full bg-gray-700 px-3 leading-6 text-gray-400 hover:text-gray-200"
     >
       {{ t(text) }} <i class="fas fa-external-link-alt text-xs" />
     </button>

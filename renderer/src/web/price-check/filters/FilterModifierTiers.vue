@@ -101,19 +101,21 @@ export default defineComponent({
 .tier-2,
 .not-tier-1,
 .tier-3-plus {
-  @apply rounded px-1;
+  @apply rounded-full px-2;
+  line-height: 1.25rem;
 }
 
 .tier-1 {
-  @apply bg-yellow-500 text-black;
+  background: #1e3b2d;
+  color: #a9ecc6;
 }
 .tier-2 {
-  @apply -my-px border border-yellow-500 text-yellow-500;
+  @apply bg-gray-700 text-accent;
 }
 .tier-3-plus {
   @apply bg-gray-700 text-gray-300;
 }
 .not-tier-1 {
-  @apply -my-px border border-black bg-gray-700 text-gray-300;
+  @apply bg-gray-700 text-gray-300;
 }
 </style>

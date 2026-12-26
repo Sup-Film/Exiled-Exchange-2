@@ -1,43 +1,46 @@
 <template>
-  <div v-if="noUniqueSelection" class="layout-column min-h-0 p-4">
-    <filter-name :filters="itemFilters" :item="item" />
-    <price-trend :item="item" :filters="itemFilters" />
-    <filters-block
-      ref="filtersComponent"
-      :filters="itemFilters"
-      :stats="itemStats"
-      :item="item"
-      :presets="presets"
-      @preset="selectPreset"
-      @submit="doSearch = true"
-    />
-    <trade-listing
-      v-if="tradeAPI === 'trade' && doSearch"
-      ref="tradeService"
-      :filters="itemFilters"
-      :stats="itemStats"
-      :item="item"
-    />
-    <trade-bulk
-      v-if="tradeAPI === 'bulk' && doSearch"
-      ref="tradeService"
-      :filters="itemFilters"
-      :item="item"
-    />
-    <div v-if="!doSearch" class="flex items-center justify-between">
-      <div class="flex w-40" @mouseenter="handleSearchMouseenter">
-        <button class="btn" @click="doSearch = true" style="min-width: 5rem">
-          {{ t("Search") }}
-        </button>
-      </div>
-      <div class="flex flex-row gap-1">
-        <trade-links v-if="tradeAPI === 'trade'" :get-link="makeTradeLink" />
-      </div>
-    </div>
-    <stack-value :filters="itemFilters" :item="item" />
-
-    <div class="mt-auto">
-      <div v-if="showSupportLinks" class="border border-dashed p-2">
+  <div v-if="noUniqueSelection" class="flex min-h-0 flex-col">
+    <item-header :item="item" />
+    <div class="min-h-0 overflow-y-auto overflow-x-hidden px-3 pb-3">
+      <price-summary
+        v-if="doSearch ? outcome?.state !== 'error' : true"
+        class="mb-3"
+        :outcome="outcome"
+        :stale="!doSearch"
+        :has-stats="itemStats.length > 0"
+        :can-loosen="itemStats.some((stat) => !stat.disabled)"
+        :stack-count="tradeAPI === 'bulk' ? item.stackSize?.value : undefined"
+        @loosen="loosen"
+      />
+      <price-trend :item="item" :filters="itemFilters" />
+      <filters-block
+        :filters="itemFilters"
+        :stats="itemStats"
+        :item="item"
+        :presets="presets"
+        @preset="selectPreset"
+        @submit="doSearch = true"
+      />
+      <trade-listing
+        v-if="tradeAPI === 'trade' && searched"
+        ref="tradeService"
+        :class="{ [$style.stale]: !doSearch }"
+        :filters="itemFilters"
+        :stats="itemStats"
+        :item="item"
+      />
+      <trade-bulk
+        v-if="tradeAPI === 'bulk' && searched"
+        ref="tradeService"
+        :class="{ [$style.stale]: !doSearch }"
+        :filters="itemFilters"
+        :item="item"
+      />
+      <stack-value :filters="itemFilters" :item="item" />
+      <div
+        v-if="showSupportLinks"
+        class="mt-3 rounded-lg border border-gray-700 p-2"
+      >
         <!-- <div class="mb-1">
           {{ t("Support development on") }}
           <a
@@ -57,21 +60,29 @@
         </i18n-t>
       </div>
       <tip v-else-if="showTip" :selected="showTip" />
-      <item-check-links v-if="showItemCheck" :item="item" :native="false" />
+      <item-check-links
+        v-if="showItemCheck"
+        class="mt-3"
+        :item="item"
+        :native="false"
+      />
     </div>
+    <footer
+      v-if="!doSearch"
+      class="flex shrink-0 items-center gap-2 border-t border-gray-700 p-3"
+    >
+      <button :class="$style.search" @click="doSearch = true">
+        {{
+          t(searched ? "price_summary.search_again" : "price_summary.search")
+        }}
+      </button>
+      <trade-links v-if="tradeAPI === 'trade'" :get-link="makeTradeLink" />
+    </footer>
   </div>
 </template>
 
 <script lang="ts">
-import {
-  defineComponent,
-  PropType,
-  watch,
-  ref,
-  nextTick,
-  computed,
-  ComponentPublicInstance,
-} from "vue";
+import { defineComponent, PropType, watch, ref, nextTick, computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { ItemRarity, ItemCategory, ParsedItem } from "@/parser";
 import TradeListing from "./trade/TradeListing.vue";
@@ -82,14 +93,16 @@ import PriceTrend from "./trends/PriceTrend.vue";
 import FiltersBlock from "./filters/FiltersBlock.vue";
 import { createPresets } from "./filters/create-presets";
 import StackValue from "./stack-value/StackValue.vue";
-import FilterName from "./filters/FilterName.vue";
+import ItemHeader from "./ItemHeader.vue";
+import PriceSummary from "./PriceSummary.vue";
+import type { PriceOutcome } from "./trade/price-summary";
 import Tip from "../help/Tip.vue";
 import {
   CATEGORY_TO_TRADE_ID,
   createTradeRequest,
 } from "./trade/pathofexile-trade";
 import { AppConfig, TipsFrequency } from "@/web/Config";
-import { FilterPreset } from "./filters/interfaces";
+import { FilterPreset, StatFilter } from "./filters/interfaces";
 import { PriceCheckWidget } from "../overlay/interfaces";
 import { useLeagues } from "@/web/background/Leagues";
 import { randomTip, TIP_FREQUENCY_MAP } from "../help/tips";
@@ -107,7 +120,8 @@ export default defineComponent({
     TradeLinks,
     PriceTrend,
     FiltersBlock,
-    FilterName,
+    ItemHeader,
+    PriceSummary,
     StackValue,
     Tip,
     ItemCheckLinks,
@@ -140,12 +154,16 @@ export default defineComponent({
         )!.stats,
     );
     const doSearch = ref(false);
+    // keeps the last result on screen, dimmed, while the filters are edited
+    const searched = ref(false);
     const tradeAPI = ref<"trade" | "bulk">("bulk");
 
     // TradeListing.vue OR TradeBulk.vue
-    const tradeService = ref<{ execSearch(): void } | null>(null);
-    // FiltersBlock.vue
-    const filtersComponent = ref<ComponentPublicInstance>(null!);
+    const tradeService = ref<{
+      execSearch(): void;
+      cancel(): void;
+      outcome: PriceOutcome;
+    } | null>(null);
 
     watch(
       () => props.item,
@@ -186,9 +204,14 @@ export default defineComponent({
             item.category === ItemCategory.Charm ||
             !CATEGORY_TO_TRADE_ID.has(item.category!) ||
             item.isUnidentified ||
-            item.isVeiled,
+            item.isVeiled ||
+            // `item` is watched deeply, editing its runes must not send requests
+            (item !== prevItem &&
+              itemStats.value.some((stat) => !stat.disabled)),
           );
         }
+        searched.value =
+          doSearch.value || (item === prevItem && searched.value);
 
         tradeAPI.value = apiToSatisfySearch(
           props.item,
@@ -207,7 +230,11 @@ export default defineComponent({
     watch(
       () => [props.item, doSearch.value],
       () => {
-        if (doSearch.value === false) return;
+        if (doSearch.value === false) {
+          tradeService.value?.cancel();
+          return;
+        }
+        searched.value = true;
 
         tradeAPI.value = apiToSatisfySearch(
           props.item,
@@ -266,18 +293,19 @@ export default defineComponent({
       );
     });
 
-    function handleSearchMouseenter(e: MouseEvent) {
-      if (
-        (filtersComponent.value.$el as HTMLElement).contains(
-          e.relatedTarget as HTMLElement,
-        )
-      ) {
+    /** Drops the modifier that is hardest to find on other items. */
+    function loosen() {
+      const bestTier = (stat: StatFilter) =>
+        Math.min(...stat.sources.map((s) => s.modifier.info.tier ?? Infinity));
+      const active = itemStats.value.filter((stat) => !stat.disabled);
+      const rarest = active.reduce((a, b) =>
+        bestTier(b) < bestTier(a) ? b : a,
+      );
+      rarest.disabled = true;
+      // the watcher below turns the search off first
+      nextTick(() => {
         doSearch.value = true;
-
-        if (document.activeElement instanceof HTMLElement) {
-          document.activeElement.blur();
-        }
-      }
+      });
     }
 
     const showSupportLinks = ref(false);
@@ -333,10 +361,11 @@ export default defineComponent({
       doSearch,
       tradeAPI,
       tradeService,
-      filtersComponent,
+      outcome: computed(() => tradeService.value?.outcome),
+      searched,
       showTip,
       noUniqueSelection,
-      handleSearchMouseenter,
+      loosen,
       showSupportLinks,
       presets: computed(() =>
         presets.value.presets.map((preset) => ({
@@ -355,3 +384,22 @@ export default defineComponent({
   },
 });
 </script>
+
+<style lang="postcss" module>
+.search {
+  @apply bg-accent;
+  flex: 1;
+  height: 2.25rem;
+  border-radius: 9999px;
+  color: #1c1600;
+  font-weight: 600;
+
+  &:hover {
+    background: #ffdc72;
+  }
+}
+
+.stale:not(:hover) {
+  opacity: 0.4;
+}
+</style>

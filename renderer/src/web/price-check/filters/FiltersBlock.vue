@@ -2,6 +2,7 @@
   <div>
     <div class="flex justify-between">
       <div class="flex flex-wrap items-center gap-2 pb-3">
+        <filter-name :filters="filters" :item="item" />
         <filter-btn-numeric
           v-if="filters.socketNumber"
           :filter="filters.socketNumber"
@@ -149,22 +150,10 @@
           :filter="filters.ultimatumHint"
           :text="t(`item.${filters.ultimatumHint.value.toLowerCase()}`)"
         />
-
-        <filter-btn-logical
-          v-if="hasStats"
-          :collapse="statsVisibility.disabled"
-          :filter="statsVisibility"
-          :active="totalSelectedMods > 0"
-          :text="
-            totalSelectedMods > 0
-              ? t('filters.selected_some', [totalSelectedMods, stats.length])
-              : t('filters.selected_none')
-          "
-        />
       </div>
       <div
         v-if="showItemEditor !== 'none'"
-        class="flex h-8 w-8 shrink-0 items-center justify-center rounded border border-gray-500 bg-gray-900"
+        class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gray-900"
       >
         <popover :delay="[0, 500]" placement="right">
           <template #target>
@@ -189,17 +178,32 @@
         </popover>
       </div>
     </div>
+    <div v-if="hasStats" class="flex justify-between px-1 pb-1 text-gray-500">
+      <button
+        :aria-expanded="!statsVisibility.disabled"
+        @click="statsVisibility.disabled = !statsVisibility.disabled"
+      >
+        {{ t("price_summary.compare", [totalSelectedMods, stats.length]) }}
+        <i
+          class="fas pl-1 text-xs"
+          :class="
+            statsVisibility.disabled ? 'fa-chevron-down' : 'fa-chevron-up'
+          "
+        />
+      </button>
+      <button
+        v-if="!statsVisibility.disabled && stats.length"
+        :aria-expanded="editing"
+        class="hover:text-gray-200"
+        @click="editing = !editing"
+      >
+        {{ t(editing ? "price_summary.edit_done" : "price_summary.edit") }}
+      </button>
+    </div>
     <!-- Handled parse error -->
-    <div
-      v-if="!statsVisibility.disabled && hasStats"
-      class="mb-4"
-      :class="presets.length > 1 ? 'mt-1' : 'mt-4'"
-    >
+    <div v-if="!statsVisibility.disabled && hasStats" class="mb-3">
       <div class="flex" v-if="presets.length > 1">
-        <div class="w-5 border-b border-gray-700" />
-        <div
-          class="flex divide-x overflow-hidden rounded-t border-l border-r border-t border-gray-700"
-        >
+        <div class="mb-1 flex w-full rounded-full bg-gray-900 p-0.5">
           <button
             v-for="preset in presets"
             :class="[$style.presetBtn, { [$style.active]: preset.active }]"
@@ -208,7 +212,6 @@
             {{ t(preset.id) }}
           </button>
         </div>
-        <div class="flex-1 border-b border-gray-700" />
       </div>
       <form @submit.prevent="handleStatsSubmit">
         <filter-modifier
@@ -216,7 +219,9 @@
           :key="filter.tag + '/' + filter.text"
           :filter="filter"
           :item="item"
-          :show-sources="showFilterSources"
+          :show-sources="editing && showFilterSources"
+          :editing="editing"
+          @edit="editing = true"
           @submit="handleStatsSubmit"
         />
         <div
@@ -261,14 +266,7 @@
         </template>
         <input type="submit" class="hidden" />
       </form>
-      <div class="flex gap-x-4">
-        <button
-          @click="statsVisibility.disabled = !statsVisibility.disabled"
-          class="w-40 rounded-b bg-gray-700 px-2 py-1 leading-none text-gray-400"
-        >
-          {{ t("filters.collapse") }}
-          <i class="fas fa-chevron-up pl-1 text-xs text-gray-600"></i>
-        </button>
+      <div v-if="editing || showHidden" class="flex gap-x-4 px-1">
         <ui-toggle
           v-if="filteredStats.length !== stats.length"
           v-model="showHidden"
@@ -298,6 +296,7 @@ import { useI18n } from "vue-i18n";
 import UiToggle from "@/web/ui/UiToggle.vue";
 import ItemEditorV2 from "@/web/price-check/item-editor/ItemEditorV2.vue";
 import FilterModifier from "./FilterModifier.vue";
+import FilterName from "./FilterName.vue";
 import FilterBtnNumeric from "./FilterBtnNumeric.vue";
 import FilterBtnLogical from "./FilterBtnLogical.vue";
 import UnknownModifier from "./UnknownModifier.vue";
@@ -319,6 +318,7 @@ export default defineComponent({
   emits: ["submit", "preset"],
   components: {
     FilterModifier,
+    FilterName,
     FilterBtnNumeric,
     FilterBtnLogical,
     ItemEditorV2,
@@ -348,6 +348,8 @@ export default defineComponent({
     const statsVisibility = shallowReactive({ disabled: false });
     const showHidden = shallowRef(false);
     const showFilterSources = shallowRef(false);
+    // not reset with the item, so a player who edits numbers does it once
+    const editing = shallowRef(false);
 
     watch(
       () => props.item,
@@ -417,6 +419,7 @@ export default defineComponent({
       statsVisibility,
       showHidden,
       showFilterSources,
+      editing,
       totalSelectedMods: computed(() => {
         return props.stats.filter((stat) => !stat.disabled).length;
       }),
@@ -494,20 +497,14 @@ export default defineComponent({
 
 <style lang="postcss" module>
 .presetBtn {
-  @apply border-gray-700 bg-gray-800;
-  @apply px-2;
-  min-width: 3rem;
+  @apply flex-1 rounded-full px-3 py-1 text-gray-500;
 
   &:hover {
-    @apply bg-gray-700;
+    @apply text-gray-200;
   }
 
   &.active {
-    background: linear-gradient(
-      to bottom,
-      theme("colors.gray.900"),
-      theme("colors.gray.800")
-    );
+    @apply bg-gray-700 text-gray-200;
   }
 }
 </style>

@@ -44,15 +44,15 @@ function toggle() {
 
 <style lang="postcss" module>
 .btn {
-  @apply rounded bg-gray-900;
+  @apply rounded-lg bg-gray-900;
   @apply border border-transparent;
   @apply pl-1 pr-2;
-  line-height: 1.25rem;
+  line-height: 1.5rem;
   display: flex;
   align-items: center;
 
   &.active {
-    @apply border-gray-500;
+    @apply border-gray-600;
   }
 }
 </style>

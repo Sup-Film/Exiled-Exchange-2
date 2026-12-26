@@ -120,5 +120,9 @@ export function useTradeApi() {
     }
   }
 
-  return { error, searchResult, groupedResults, search };
+  function cancel() {
+    current?.abort();
+  }
+
+  return { error, searchResult, groupedResults, search, cancel };
 }

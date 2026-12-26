@@ -126,13 +126,13 @@ export default defineComponent({
 
 <style lang="postcss" module>
 .btn {
-  @apply rounded bg-gray-900;
+  @apply rounded-lg bg-gray-900;
   @apply border border-transparent;
   @apply pr-1;
-  line-height: 1.25rem;
+  line-height: 1.5rem;
 
   &.active {
-    @apply border-gray-500;
+    @apply border-gray-600;
   }
 }
 

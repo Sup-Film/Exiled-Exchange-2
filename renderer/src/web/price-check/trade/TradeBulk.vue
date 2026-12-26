@@ -1,12 +1,7 @@
 <template>
-  <div v-if="!error" class="layout-column min-h-0" style="height: auto">
-    <!-- @TODO: fix "Matched" text jumping (min-height: 22px) -->
-    <div
-      class="mb-2 flex items-baseline justify-between pl-2"
-      style="min-height: 1.375rem"
-    >
+  <div v-if="!error">
+    <div class="mb-1 flex min-h-8 items-center justify-between px-1">
       <div class="flex items-center text-gray-500">
-        <span class="mr-1">{{ t(":matched") }}</span>
         <span v-if="!result" class="text-gray-600">...</span>
         <div v-else class="flex items-center">
           <button
@@ -49,7 +44,7 @@
       </div>
       <trade-links v-if="result" :get-link="makeTradeLink" />
     </div>
-    <div class="layout-column overflow-y-auto overflow-x-hidden">
+    <div>
       <table class="table-stripped w-full">
         <thead>
           <tr class="text-left">
@@ -59,7 +54,7 @@
             <th class="trade-table-heading">
               <div
                 class="flex pl-1 pr-2 text-xs"
-                style="line-height: 1.3125rem"
+                style="line-height: 1.3125rem; white-space: nowrap"
               >
                 <span class="-ml-px mr-px inline-block w-8 text-right">{{
                   selectedCurr === "xchgExalted"
@@ -68,7 +63,7 @@
                       ? "chaos"
                       : "div"
                 }}</span><span>{{ "\u2009" }}/{{ "\u2009" }}</span
-                ><span class="inline-block w-8">{{ t(":bulk") }}</span>
+                ><span>{{ t(":bulk") }}</span>
               </div>
             </th>
             <th class="trade-table-heading">
@@ -89,13 +84,13 @@
             </th>
           </tr>
         </thead>
-        <tbody style="overflow: scroll">
+        <tbody>
           <template v-for="(result, idx) in selectedResults">
             <tr v-if="!result" :key="idx">
               <td colspan="100" class="text-transparent">***</td>
             </tr>
             <tr v-else :key="result.id">
-              <td class="px-2">
+              <td class="h-9 px-2 font-semibold tabular-nums">
                 {{
                   Number((result.exchangeAmount / result.itemAmount).toFixed(4))
                 }}
@@ -115,7 +110,7 @@
                 >{{ Math.floor(result.stock / result.itemAmount) }}
               </td>
               <td class="whitespace-nowrap pl-4 pr-2">
-                <div class="inline-flex items-center">
+                <div class="flex items-center">
                   <div
                     class="account-status"
                     :class="result.accountStatus"
@@ -130,7 +125,7 @@
                   >{{ t("You") }}</span
                 >
               </td>
-              <td v-if="showSeller" class="whitespace-nowrap px-2">
+              <td v-if="showSeller" class="w-full max-w-0 truncate px-2">
                 <span
                   v-if="result.isMine"
                   class="rounded bg-gray-400 px-1 text-gray-800"
@@ -167,7 +162,7 @@ import {
 } from "vue";
 import { useI18nNs } from "@/web/i18n";
 import UiErrorBox from "@/web/ui/UiErrorBox.vue";
-import { createTradeRequest } from "./pathofexile-bulk";
+import { createTradeRequest, type PricingResult } from "./pathofexile-bulk";
 import { getTradeEndpoint } from "./common";
 import { AppConfig } from "@/web/Config";
 import { ItemFilters } from "../filters/interfaces";
@@ -177,6 +172,13 @@ import OnlineFilter from "./OnlineFilter.vue";
 import TradeLinks from "./TradeLinks.vue";
 import { Host } from "@/web/background/IPC";
 import { useBulkApi } from "./bulk-api";
+import { summarizePrices, type PriceOutcome } from "./price-summary";
+
+const CURRENCY_ID = {
+  xchgExalted: "exalted",
+  xchgChaos: "chaos",
+  xchgStable: "divine",
+};
 
 export default defineComponent({
   components: { OnlineFilter, TradeLinks, UiErrorBox },
@@ -192,7 +194,7 @@ export default defineComponent({
   },
   setup(props) {
     const widget = computed(() => AppConfig<PriceCheckWidget>("price-check")!);
-    const { error, result, search } = useBulkApi();
+    const { error, result, search, cancel } = useBulkApi();
 
     const showBrowser = inject<(url: string) => void>("builtin-browser")!;
 
@@ -204,12 +206,34 @@ export default defineComponent({
     );
 
     const selectedResults = computed(() => {
-      const arr = Array(8);
+      const arr = Array<PricingResult | undefined>(8);
       if (!result.value) return arr;
 
       const listed = result.value[selectedCurr.value].listedLazy.value;
       arr.splice(0, listed.length, ...listed);
       return arr;
+    });
+
+    const outcome = computed<PriceOutcome>(() => {
+      if (error.value) return { state: "error" };
+      const listed = result.value?.[selectedCurr.value].listed.value;
+      if (!listed) return { state: "loading" };
+      if (!listed.total) return { state: "empty" };
+
+      const listings = selectedResults.value.filter((res) => res != null);
+      return {
+        state: "found",
+        total: listed.total,
+        summary: summarizePrices(
+          listings.map((res) => ({
+            id: res.id,
+            amount: res.exchangeAmount / res.itemAmount,
+            currency: CURRENCY_ID[selectedCurr.value],
+          })),
+          listed.total,
+          () => undefined,
+        ),
+      };
     });
 
     watch(result, () => {
@@ -256,6 +280,8 @@ export default defineComponent({
       result,
       selectedResults,
       selectedCurr,
+      outcome,
+      cancel,
       execSearch: () => {
         search(props.item, props.filters);
       },

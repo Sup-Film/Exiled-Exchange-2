@@ -138,5 +138,9 @@ export function useBulkApi() {
     return { listed: _result, listedLazy };
   }
 
-  return { error, result, search };
+  function cancel() {
+    current?.abort();
+  }
+
+  return { error, result, search, cancel };
 }
