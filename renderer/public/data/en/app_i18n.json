@@ -357,7 +357,14 @@
     "odd": "oddly cheap",
     "no_price": "No price",
     "search": "Search price",
-    "search_again": "Search again"
+    "search_again": "Search again",
+    "compared": "Compared with yours",
+    "theirs_better": "this one is better",
+    "mine_better": "yours is better",
+    "total": "total",
+    "at_quality": "DPS and defences are counted at 20% quality",
+    "prefix_tier": "Prefix T{0}",
+    "suffix_tier": "Suffix T{0}"
   },
   "trade_result": {
     "error": "Trade site request failed",

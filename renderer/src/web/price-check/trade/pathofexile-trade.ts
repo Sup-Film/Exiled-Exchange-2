@@ -18,11 +18,7 @@ import {
   requestTrade,
   CONVERT_CURRENCY,
 } from "./common";
-import {
-  pseudoStatByRef,
-  CLIENT_STRINGS as _$,
-  resolveFirstStatRef,
-} from "@/assets/data";
+import { pseudoStatByRef, resolveFirstStatRef } from "@/assets/data";
 import { ModifierType } from "@/parser/modifiers";
 import { Cache } from "./Cache";
 import { parseAffixStrings } from "@/parser/Parser";
@@ -397,7 +393,7 @@ interface FetchModInfo {
   name?: string;
   tier?: string;
   level?: number;
-  magnitudes: Array<{ min: string; max: string }>;
+  magnitudes: Array<{ hash?: string; min: string; max: string }>;
 }
 
 interface FetchResultMod {
@@ -497,6 +493,13 @@ export interface DisplayItemLine {
   tier?: string;
   value?: string | number;
   color: TradeNumberColors;
+  /** Which stat a modifier line is, as the trade site names it. */
+  stat?: {
+    id: string;
+    /** Sign of the roll in the trade site's wording of the stat. */
+    sign?: 1 | -1;
+  };
+  isQuality?: true;
 }
 export enum DisplayFrameType {
   Normal = 0,
@@ -520,12 +523,15 @@ export interface DisplayItem {
   implicitMods?: DisplayItemLine[];
   fracturedMods?: DisplayItemLine[];
   explicitMods?: DisplayItemLine[];
+  craftedMods?: DisplayItemLine[];
   mutatedMods?: DisplayItemLine[];
   desecratedMods?: DisplayItemLine[];
   pseudoMods?: DisplayItemLine[];
   veiledMods?: DisplayItemLine[];
   extended?: Array<{ text: string; value: number }>;
   itemTags?: DisplayItemLine[];
+  /** Corrupted, mirrored or sanctified, so its quality cannot be raised. */
+  locked?: boolean;
   sockets: Array<{ group: number; type: string; item?: string }>;
   icon?: {
     url: string;
@@ -1534,17 +1540,23 @@ function parseFetchResult(result: FetchResult): PricingResult["displayItem"] {
   // remaining _should_ be exclusive
   if (result.item.doubleCorrupted) {
     itemTags.push({
-      text: _$.DOUBLE_CORRUPTED,
+      text: "item.twice_corrupted",
       color: TradeNumberColors.Unmet,
     });
   } else if (result.item.corrupted) {
-    itemTags.push({ text: _$.CORRUPTED, color: TradeNumberColors.Unmet });
+    itemTags.push({ text: "item.corrupted", color: TradeNumberColors.Unmet });
   }
   if (result.item.duplicated) {
-    itemTags.push({ text: _$.MIRRORED, color: TradeNumberColors.Augmented });
+    itemTags.push({
+      text: "item.mirrored",
+      color: TradeNumberColors.Augmented,
+    });
   }
   if (result.item.sanctified) {
-    itemTags.push({ text: _$.SANCTIFIED, color: TradeNumberColors.Sanctified });
+    itemTags.push({
+      text: "item.sanctified",
+      color: TradeNumberColors.Sanctified,
+    });
   }
 
   const displayItem: PricingResult["displayItem"] = {
@@ -1566,6 +1578,9 @@ function parseFetchResult(result: FetchResult): PricingResult["displayItem"] {
     }),
     sockets: result.item.sockets,
     itemTags,
+    locked: Boolean(
+      result.item.corrupted || result.item.duplicated || result.item.sanctified,
+    ),
     icon: {
       url: result.item.icon,
       w: result.item.w,
@@ -1615,11 +1630,12 @@ function parseMods(result: FetchResult): {
       modMetadata?.fractured,
       modHashes?.fractured,
     ),
+    // relics list their modifiers as explicit, but describe them as sanctum
     explicitMods: parseModBlock(
       result.item.explicitMods,
       undefined,
-      modMetadata?.explicit,
-      modHashes?.explicit,
+      modMetadata?.explicit ?? modMetadata?.sanctum,
+      modHashes?.explicit ?? modHashes?.sanctum,
     ),
     craftedMods: parseModBlock(
       result.item.craftedMods,
@@ -1660,16 +1676,50 @@ function parseModBlock(
   if (typeof translated[0] === "string") {
     return (translated as string[]).map((s, index) => {
       const tier = getTier(index, mods, hashes);
-      return { text: parseAffixStrings(s), color, tier };
+      const [hash, modIndexes] = hashes?.[index] ?? [];
+      return {
+        text: parseAffixStrings(s),
+        color,
+        tier,
+        stat: lineStat(
+          hash,
+          modIndexes?.flatMap((i) => mods?.[i]?.magnitudes ?? []),
+        ),
+      };
     });
   }
   return (translated as FetchResultMod[]).map((s) => {
+    const stat = lineStat(
+      s.hash,
+      s.mods?.flatMap((mod) => mod.magnitudes),
+    );
+    // fractured and desecrated lines come mixed in with the explicit ones
+    const special = stat?.id.startsWith("fractured.")
+      ? TradeNumberColors.Fractured
+      : stat?.id.startsWith("desecrated.")
+        ? TradeNumberColors.Desecrated
+        : undefined;
     return {
       text: parseAffixStrings(s.description),
-      color,
+      color: special ?? color,
       tier: getTierV2(s.mods),
+      stat,
     };
   });
+}
+
+function lineStat(
+  hash: string | undefined,
+  magnitudes: FetchModInfo["magnitudes"] = [],
+): DisplayItemLine["stat"] {
+  if (!hash) return;
+  const id = hash.replace(/^stat\./, "");
+  const bounds = magnitudes
+    .filter((m) => !m.hash || m.hash === id)
+    .flatMap((m) => [Number(m.min), Number(m.max)]);
+  const positive = bounds.some((n) => n > 0);
+  const negative = bounds.some((n) => n < 0);
+  return { id, sign: positive === negative ? undefined : positive ? 1 : -1 };
 }
 
 function getTier(
@@ -1701,11 +1751,7 @@ function buildNameBlock(
   extended: FetchResult["item"]["extended"],
   props: FetchResult["item"]["properties"],
 ): DisplayItem["nameBlock"] {
-  const block: Array<{
-    text: string;
-    value: string | number;
-    color: TradeNumberColors;
-  }> = [];
+  const block: DisplayItemLine[] = [];
   if (!props || !extended) return block;
 
   // put everything from props in the block, but replace certain ones
@@ -1764,8 +1810,13 @@ function buildNameBlock(
           continue;
 
         case TradePropType.Quality:
-          text = `${parseAffixStrings(name)}: {0}`;
-          break;
+          block.push({
+            text: `${parseAffixStrings(name)}: {0}`,
+            value: values[0]?.[0] ?? "",
+            color: values[0]?.[1] ?? TradeNumberColors.White,
+            isQuality: true,
+          });
+          continue;
 
         case TradePropType.WeaponSpeed:
           text = "item.aps";

@@ -75,7 +75,7 @@ interface PseudoRule {
   mutate?: (filter: StatFilter) => void;
 }
 
-const PSEUDO_RULES: PseudoRule[] = [
+export const PSEUDO_RULES: PseudoRule[] = [
   {
     pseudo: stat("#% total to all Elemental Resistances"),
     disabled: true,

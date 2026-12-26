@@ -358,7 +358,14 @@
     "odd": "ถูกผิดปกติ",
     "no_price": "ไม่ตั้งราคา",
     "search": "ค้นหาราคา",
-    "search_again": "ค้นหาใหม่"
+    "search_again": "ค้นหาใหม่",
+    "compared": "เทียบกับของคุณ",
+    "theirs_better": "ชิ้นนี้ดีกว่า",
+    "mine_better": "ของคุณดีกว่า",
+    "total": "รวม",
+    "at_quality": "DPS และค่าป้องกัน คิดที่คุณภาพ 20%",
+    "prefix_tier": "พรีฟิกซ์ T{0}",
+    "suffix_tier": "ซัฟฟิกซ์ T{0}"
   },
   "trade_result": {
     "error": "คำขอไปยังเว็บเทรดล้มเหลว",

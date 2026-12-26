@@ -105,11 +105,7 @@
   </tr>
   <div ref="content">
     <!-- isHovered is mostly used here to prevent tooltip from rendering on initial load, tooltip is kinda expensive to mount -->
-    <tooltip-item
-      class="font-poe-sc text-sm"
-      :result="result"
-      v-if="isHovered"
-    />
+    <tooltip-item :result="result" :item="item" v-if="isHovered" />
   </div>
 </template>
 
@@ -215,10 +211,13 @@ export default defineComponent({
         theme: "item-tooltip",
         trigger: "mouseenter",
         placement: "left",
-        arrow: true,
+        arrow: false,
         delay: [0, 0],
         animation: false,
         maxWidth: "none",
+        popperOptions: {
+          modifiers: [{ name: "preventOverflow", options: { padding: 8 } }],
+        },
       });
       if (tooltipOption.value === "keybind") {
         instance.disable();
@@ -262,9 +261,5 @@ div[data-tippy-root] .tippy-box[data-theme~="item-tooltip"] {
 
 .tippy-box[data-theme~="item-tooltip"] .tippy-content {
   @apply h-fit w-fit p-0;
-}
-
-.tippy-box[data-theme~="item-tooltip"] > .tippy-arrow::before {
-  @apply text-white;
 }
 </style>
