@@ -3,7 +3,7 @@ import { defineConfig } from "vitepress";
 const BASE = "/Exiled-Exchange-2/";
 
 export default defineConfig({
-  title: "Exiled Exchange 2",
+  title: "Exiled Exchange 2 Thai",
   description: "App for price-checking items in Path of Exile 2",
   base: BASE,
   mpa: true,
@@ -29,15 +29,12 @@ export default defineConfig({
   },
   themeConfig: {
     // logo: 'TODO', https://github.com/vuejs/vitepress/issues/1401
-    appVersion: "1.0.104",
-    github: {
-      releasesUrl: "https://github.com/Kvan7/Exiled-Exchange-2/releases",
-    },
+    appVersion: "1.0.105",
     socialLinks: [
       {
         text: "GitHub",
         color: "#181717",
-        link: "https://github.com/Kvan7/Exiled-Exchange-2",
+        link: "https://github.com/Sup-Film/Exiled-Exchange-2",
       },
     ],
     sidebar: [

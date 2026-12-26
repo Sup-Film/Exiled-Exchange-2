@@ -1,50 +1,59 @@
-# ![Perfect Jewelers Orb](./renderer/public/images/jeweler.png) Exiled Exchange 2
+# ![Perfect Jewelers Orb](./renderer/public/images/jeweler.png) Exiled Exchange 2 Thai
 
-[![GitHub Downloads (specific asset, latest release)](https://img.shields.io/github/downloads/kvan7/exiled-exchange-2/latest/Exiled-Exchange-2-Setup-1.0.104.exe?style=plastic&link=https%3A%2F%2Ftooomm.github.io%2Fgithub-release-stats%2F%3Fusername%3Dkvan7%26repository%3DExiled-Exchange-2)](https://tooomm.github.io/github-release-stats/?username=kvan7&repository=Exiled-Exchange-2)
-[![GitHub Tag](https://img.shields.io/github/v/tag/kvan7/exiled-exchange-2?style=plastic&label=latest%20version)](https://github.com/Kvan7/Exiled-Exchange-2/releases/latest)
-[![GitHub commits since latest release (branch)](https://img.shields.io/github/commits-since/kvan7/exiled-exchange-2/latest/dev?style=plastic)](https://github.com/Kvan7/Exiled-Exchange-2/commits/dev/)
-[![Translation status](https://translate.codeberg.org/widget/exiled-exchange-2/svg-badge.svg)](https://translate.codeberg.org/engage/exiled-exchange-2/)
+An overlay that checks item prices in Path of Exile 2.
 
-Path of Exile 2 overlay program for price checking items, among many other loved features.
+This is a fork of [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2) by Kvan7. It adds Thai, a new price check window and a comparison with other sellers' items. It is not the official app. Report problems with this version here, not to the original project.
 
-Fork of [Awakened PoE Trade](https://github.com/SnosMe/awakened-poe-trade).
+![Price check window comparing a seller's crossbow with yours](./docs/reference-images/PriceCompare.png)
 
-The ONLY official download sites are <https://kvan7.github.io/Exiled-Exchange-2/download> or <https://github.com/Kvan7/Exiled-Exchange-2/releases>, any other locations are not official and may be malicious.
+## ภาษาไทย
 
-## Moving from POE1/Awakened PoE Trade
+แอปเช็คราคาไอเทมใน Path of Exile 2 ที่ใช้กับเกมภาษาไทยได้ และยังใช้กับเกมภาษาอื่นได้อีก 9 ภาษา
 
-1. Download latest release from [releases](https://github.com/Kvan7/exiled-exchange-2/releases)
-2. Run installer
-3. Run Exiled Exchange 2
-4. Launch PoE2 to generate correct files
-5. Quit PoE2 and EE2 after seeing the banner popup that EE2 loaded
-6. Copy `apt-data` from `%APPDATA%\awakened-poe-trade` to `%APPDATA%\exiled-exchange-2` to copy your previous settings
-  - Resulting directory structure should look like this:
-  - `%APPDATA%\exiled-exchange-2\apt-data\`
-    - `config.json`
-7. Edit `config.json` and change the value of "windowTitle": "Path of Exile" to instead be "Path of Exile 2", otherwise it will open only for poe1
-8. Start Exiled Exchange 2 and PoE2
+1. โหลดตัวติดตั้งจากหน้า [Releases](https://github.com/Sup-Film/Exiled-Exchange-2/releases) ที่นี่ที่เดียว
+2. เปิดตัวติดตั้ง ถ้า Windows เตือนว่าไม่รู้จักผู้พัฒนา ให้กด **More info** แล้วกด **Run anyway** แอปนี้ยังไม่มีลายเซ็นดิจิทัล
+3. เปิดเกมแบบ Windowed Fullscreen หรือ Windowed
+4. ชี้ที่ไอเทมแล้วกด `Ctrl + D` เพื่อเช็คราคา
 
-## FAQ
+เลือกภาษาของเกมและภาษาของแอปแยกกันได้ในหน้าตั้งค่า
 
-<https://kvan7.github.io/Exiled-Exchange-2/faq>
+## Languages
 
-## Tool showcase
+The app reads items from the game in 10 languages: English, Thai, Russian, Portuguese, French, German, Spanish, Korean, Japanese and Traditional Chinese.
 
-| Gem                                                | Rare                                                 | Unique                                                   | Currency                                                     |
-| -------------------------------------------------- | ---------------------------------------------------- | -------------------------------------------------------- | ------------------------------------------------------------ |
-| ![Gem Check](./docs/reference-images/GemCheck.png) | ![Rare Check](./docs/reference-images/RareCheck.png) | ![Unique Check](./docs/reference-images/UniqueCheck.png) | ![Currency Check](./docs/reference-images/CurrencyCheck.png) |
+Menus are fully translated in English and Thai. The other languages are partly translated, and the new price check window shows its labels in English for them.
 
-### Development
+## What this fork adds
 
-See [DEVELOPING.md](./DEVELOPING.md)
+- Thai items, search and menus. You can also pick a menu language that differs from the game language.
+- A price check window that puts the price first, with the cheapest sellers and the stats it searched below it. Listings far below the rest are marked as odd and left out of the price.
+- A comparison when you hover over a seller's item. Green means their stat is better, red means yours is. A stat gets no number when the difference is not certain.
+- The tier of each modifier, and how your roll compares with the best tier.
+- Items, runes and base types that were missing from the data.
 
-### Acknowledgments
+## Install
 
-- [awakened-poe-trade](https://github.com/SnosMe/awakened-poe-trade)
+Download `Exiled-Exchange-2-Thai-Setup-1.0.105.exe` from [Releases](https://github.com/Sup-Film/Exiled-Exchange-2/releases). It is the only official download for this fork.
+
+The installer is not signed, so Windows may warn you about an unknown publisher. Select **More info**, then **Run anyway**.
+
+It installs next to the original app and does not replace it. Both apps use the same settings folder, `%APPDATA%\exiled-exchange-2`, so run one at a time. Updates come from this repository.
+
+If you come from Awakened PoE Trade, follow [the steps to move your settings](./docs/download.md#moving-from-poe1awakened-poe-trade).
+
+## Help
+
+- [FAQ](./docs/faq.md)
+- [Common issues](./docs/issues.md)
+- [Report a bug](https://github.com/Sup-Film/Exiled-Exchange-2/issues)
+
+To build the app yourself, see [DEVELOPING.md](./DEVELOPING.md).
+
+## Credits
+
+- [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2), the app this fork is based on
+- [Awakened PoE Trade](https://github.com/SnosMe/awakened-poe-trade), the app Exiled Exchange 2 is based on
 - [libuiohook](https://github.com/kwhat/libuiohook)
 - [RePoE](https://github.com/brather1ng/RePoE)
 - [poeprices.info](https://www.poeprices.info/)
 - [poe.ninja](https://poe.ninja/)
-
-![graph](https://i.imgur.com/MATqhv7.png)

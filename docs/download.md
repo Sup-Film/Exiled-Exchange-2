@@ -2,26 +2,10 @@
 title: Download
 ---
 
-<script setup>
-import { useData } from 'vitepress'
-
-const { theme } = useData()
-</script>
-
-You can download Exiled Exchange 2 here. Any other mirrors are not known
-to the developer, downloading from them may be unsafe or malicious.
-
-| Download link                                                                                                                                      | Automatic updates | Startup time |
-| -------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- | ------------ |
-| <a :href="`${theme.github.releasesUrl}/download/v${theme.appVersion}/exiled-exchange-2-Setup-${theme.appVersion}.exe`">Windows 10+ (installer)</a> | ✔                 | Fast         |
-| <a :href="`${theme.github.releasesUrl}/download/v${theme.appVersion}/exiled-exchange-2-${theme.appVersion}.exe`">Windows 10+ (portable)</a>        | ❌                 | Slower       |
-| <a :href="`${theme.github.releasesUrl}/download/v${theme.appVersion}/exiled-exchange-2-${theme.appVersion}.AppImage`">Linux (AppImage)</a>         | ✔                 | n/a          |
-| <a :href="`${theme.github.releasesUrl}/download/v${theme.appVersion}/exiled-exchange-2-${theme.appVersion}-universal.dmg`">macOS (dmg)</a>         | ❌                 | n/a          |
-
-Latest version is <span class="bg-gray-100 border rounded px-1">{{ theme.appVersion }}</span>
+Download the Windows installer from [Releases](https://github.com/Sup-Film/Exiled-Exchange-2/releases). It needs Windows 10 or later and updates itself. This is the only official download for this fork.
 
 *The app is unsigned, which means you'll have to bypass security
-warnings on Windows and [macOS](https://support.apple.com/en-us/HT202491#openanyway) to open it.{:.text-sm}
+warnings on Windows to open it.{:.text-sm}
 
 
 ---
@@ -34,10 +18,6 @@ warnings on Windows and [macOS](https://support.apple.com/en-us/HT202491#openany
 - PoE language
   - ✔ English, Russian, Portuguese, French, German, Spanish, Korean, Traditional Chinese, Japanese, Thai
   - ❌ Simplified Chinese, Turkish
-
-Translation status for each language:
-
-[![Translation status](https://translate.codeberg.org/widget/exiled-exchange-2/exiled-exchange-2/multi-auto.svg)](https://translate.codeberg.org/engage/exiled-exchange-2/)
 
 No Administrator rights required, but\
 ⚠ **If you run PoE client as Admin, OS security boundaries take effect.

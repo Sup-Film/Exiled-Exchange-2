@@ -13,7 +13,7 @@
         >
         <a
           class="border-b"
-          href="https://github.com/Kvan7/exiled-exchange-2/issues"
+          href="https://github.com/Sup-Film/Exiled-Exchange-2/issues"
           target="_blank"
           >{{ t("app.report_bug") }}</a
         >
