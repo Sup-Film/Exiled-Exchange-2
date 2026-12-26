@@ -5,104 +5,49 @@ title: Price Check
 <!-- omit in toc -->
 ## Price Check
 
-Generally the main feature people use EE2 for, this allows you to search the [Trade Site](https://www.pathofexile.com/trade2) for items similar to yours.
+This page describes each part of the price check window. It searches the [trade site](https://www.pathofexile.com/trade2) for items like yours and puts the price first.
 
-This page itself is not describing **how** to price check, and is instead attempting to describe what all the various elements of the price check UI do & how to use them.
-
-For a shorter description, see [Quick Start](/quick-start)
+For the hotkeys, see [Quick Start](/quick-start).
 
 <!-- omit in toc -->
 ## Table of Contents
 
-- [Overview](#overview)
-- [Window Header](#window-header)
-- [Name Block](#name-block)
-- [Item Properties](#item-properties)
+- [Price](#price)
+- [Item properties](#item-properties)
 - [Item Editor](#item-editor)
   - [Augments](#augments)
     - [Auto-Apply](#auto-apply)
   - [Catalysts](#catalysts)
-- [Stat Filters](#stat-filters)
-  - [Basic Structure](#basic-structure)
-  - [Tags](#tags)
-  - [Pseudos](#pseudos)
-    - [Properties](#properties)
+- [Stats](#stats)
+  - [Tiers](#tiers)
+  - [Edit numbers](#edit-numbers)
+  - [Pseudo stats](#pseudo-stats)
+  - [Weapons and armour](#weapons-and-armour)
   - [Uniques](#uniques)
-  - [Modified Number Notice](#modified-number-notice)
-- [Additional Filters/Info](#additional-filtersinfo)
-- [Online Filters](#online-filters)
-- [Trade Link](#trade-link)
-- [Search Results](#search-results)
-- [Rate Limit](#rate-limit)
+- [Cheapest sellers](#cheapest-sellers)
+- [Compare with a seller's item](#compare-with-a-sellers-item)
+- [Currency](#currency)
+- [Trade link and rate limit](#trade-link-and-rate-limit)
 
-## Overview
+![Price check of a rare ring](/reference-images/RareCheck.png)
 
-<!-- Image should have below numerical items highlighted with numbered boxes -->
-![Example rare price check](/reference-images/RareCheck.png)
+The line at the top shows the exchange rate between divines and your core currency from [poe.ninja](https://poe.ninja), and your league. You can change the core currency and the league in the settings.
 
-<!-- no toc -->
-1. [Overview](#overview)
-   - This header appears on many widgets when opened. It includes the current div/currency ratio, selected league and button to close the UI
-2. [Name Block](#name-block)
-   - Includes the a toggle for the name of the BaseType & the item class, and the corrupted state of the item
-3. [Item Properties](#item-properties)
-   - Various filters (see below) for the item's properties, such as sockets, item level, and quality. These are typically the filters on the left side of the trade site
-4. [Item Editor](#item-editor)
-   - Appears on certain items, allows adding socketables & changing catalyst type
-5. [Stat Filters](#stat-filters)
-   - All the various stat filters
-6. [Additional Filters/Info](#additional-filtersinfo)
-   - Some switches for hidden stat filters & information on what modifiers contribute to stat filters
-7. [Online Filters](#online-filters)
-   - Available after searching, filters from the "online" section of the trade site
-8. [Trade Link](#trade-link)
-   - Link directly to the search used
-9. [Search Results](#search-results)
-   - List of results from the trade site, with a couple columns of information
-10. [Rate Limit](#rate-limit)
-    - Component to view current rate limit status
+## Price
 
-## Window Header
+The large number is what the five cheapest sellers ask. A range means they do not agree on one price.
 
-![Window Header Image](/reference-images/windowHeader.png)
+The line below says how far you can trust it. A green dot means enough sellers ask about the same. An orange dot means the price is less certain, for example because few items are for sale or prices differ a lot.
 
-Basically just shows the current exchange rate of your selected core currency & divines using [poe.ninja](https://poe.ninja), the currently selected trade league, and a close button nobody has ever clicked.
+Listings that are far cheaper than the rest are often bait. The window leaves them out of the price and marks them "oddly cheap" in the list.
 
-NOTE: You can change the core currency between exalts & chaos in settings
+If nobody sells an item like yours, **Drop the rarest stat** searches again with one stat fewer.
 
-## Name Block
+When no stat is ticked, the window asks you to tick the ones that make the item good before it searches. You can change when a search starts by itself in the price check settings.
 
-![Name Block](/reference-images/namePlate.png)
-![Name Block](/reference-images/namePlate2.png)
+## Item properties
 
-Displays the item's class or basetype on the left and the corruption status on the right. Clicking either will cycle between class & basetype or corrupted/not corrupted.
-
-## Item Properties
-
-![Item Properties](/reference-images/itemProps.png)
-
-Almost all the various filters on the left panel of the trade site. Basically any that are not dependent 100% on the stat filters like DPS & defense stats.
-They can be enabled/disabled by clicking on them, and any that display a number can be changed via clicking the number and entering a new value or clicking a scrolling.
-
-Current filters:
-
-- Gem Socket Count
-- Map Tier
-- Awarded Ascendancy Points
-- Area Level
-- Item Rarity
-- Item Level
-- Stack Size
-- Rune Socket Count (available)
-- Gem Level
-- Quality
-- Unidentified Tier
-- Unidentified
-- Desecrated
-- Foil Unique
-- Mirrored
-- Sanctified
-- Ultimatum Hint (which Fate is the reward)
+The labels below the price are the item's class or base type, whether it is corrupted, and properties such as item level, sockets and quality. Click one to turn it on or off. Click the class to switch between the class and the exact base type. To change a number, click it and type, or scroll.
 
 ## Item Editor
 
@@ -110,9 +55,7 @@ Current filters:
 
 Allows adding socketables into equipment or applying catalysts to rings, amulets, and jewels. The **main purpose** of this, is to check if it is worth adding some socketable or catalyst to an item **before** spending the currency on it. With that in mind, it will also display the estimated cost of adding the crafting currency at the top & below the results.
 
-When these are applied to stats, an indicator will appear next to the effected stat:
-
-![Attack Speed Increased](/reference-images/attackSpeedInc.png)
+A small icon next to a stat marks one that the editor changed.
 
 ### Augments
 
@@ -122,11 +65,11 @@ Augments can be viewed in a couple different categories, then able to be applied
 
 #### Auto-Apply
 
-For certain socketables that are used extremely frequently, you can choose to have them auto-applied to specific item categories, item type (weapon, armour, caster) or all items. The general idea is most marital weapons will, by default, want to socket in Greater Iron Runes, so it can show that DPS without socketing them (useful when IDing random rares). Alternatively, when crafting a lot of one general item, you can auto apply the socketables you plan to use to check if it is good enough to use them on.
+For certain socketables that are used extremely frequently, you can choose to have them auto-applied to specific item categories, item type (weapon, armour, caster) or all items. The general idea is most martial weapons will, by default, want to socket in Greater Iron Runes, so it can show that DPS without socketing them (useful when IDing random rares). Alternatively, when crafting a lot of one general item, you can auto apply the socketables you plan to use to check if it is good enough to use them on.
 
 ![auto apply menu](/reference-images/auto-apply.png)
 
-At the bottom of the item editor is the section for saving currently applied augments. The dropdown can select when category of items these socketables should be applied on, with more narrow ones taking precedence over broader ones (ie, if Marital Weapons has augment A setup, and class Swords has another, when checking Swords, augment B will be applied instead of augment A).
+At the bottom of the item editor is the section for saving currently applied augments. The dropdown can select when category of items these socketables should be applied on, with more narrow ones taking precedence over broader ones (ie, if Martial Weapons has augment A set up and class Swords has augment B, when checking Swords, augment B will be applied instead of augment A).
 
 Clear button will remove the currently saved auto-apply for the category in the dropdown & does not clear the augments in the current editor.
 
@@ -140,62 +83,76 @@ For quickly clearing augments without price checking the specific item, go to th
 
 Catalysts can be applied to rings, amulets, and jewels to increase some of the modifiers on them. Since these are applied in common increments, there is a simple selector at the top to choose how much quality to apply, at common breakpoints. The cost calculation for these assumes you are very unlucky and only get 1 quality per catalyst. Statistically for 20 quality this is almost impossible so assume the cost will be less than what is displayed.
 
-## Stat Filters
+## Stats
 
-![Stat Filter](/reference-images/itemStats.png)
+Each row is a stat from your item. A ticked row is part of the search. Tick only the stats that make the item good, because each extra one finds fewer items.
 
-Each stat filter corresponds to (usually) one stat filter line on the trade site. There are a couple special cases but save for pseudos, it should almost match.
+**Compare stats** folds the list, and shows how many stats are ticked.
 
-### Basic Structure
+### Tiers
 
-![Single stat filter](/reference-images/singleStatFilter.png)
+A label such as "Tier 3/8" means your modifier is the third best of eight tiers for that base type. A label without the second number means the app does not know how many tiers there are.
 
-As a baseline, all stat filters have a checkbox to enable or disable the filter, the text of the filter, and min/max boxes to edit the values used.
+Hover over the label to see how your roll compares with the best tier.
 
-The min/max filters will usually be filled in with only 1 value to start, indicating it will match any stats with that value or better. It does have some additional functionality for making it easier to interact with.
+### Edit numbers
 
-- Selecting an empty cell will fill it with the default min/max based on your selected stat-fill type, exact or %.
-- You can right click a cell to empty it quickly.
-- When a cell has the number selected (highlighted) the scroll wheel can be used to increment or decrement the value, to allow not having to use the keyboard.
+![The same ring with its numbers open](/reference-images/RareCheckEdit.png)
 
-### Tags
+The app searches for values slightly below yours. Click **Edit numbers** to change them.
 
-![filter tags](/reference-images/statTags.png)
+- Click an empty box to fill it with your default value.
+- Right-click a box to clear it.
+- When the number is selected, scroll to change it.
 
-Tags will be underneath some filters denoting what type of modifier is contributing to that stat. Filters without any will most of the time be explicit stats.
+Two switches appear below the rows. **Hidden** shows stats the app leaves out by default. **Mods** shows which modifiers add up to each stat.
 
-### Pseudos
+### Pseudo stats
 
-Pseudos sum up any modifier that will contribute to a pseudo filter on the trade site and puts them into one. These are preferred for stats like Resistances since many very similar items may exist but only with just a different resistance on them. In cases where the actual type is important, it will be in the hidden section for the highest contributing value.
+A pseudo stat adds up all modifiers of one kind, such as total elemental resistance. It finds more items like yours, because sellers rarely have the exact same mix. Turn this off with "Use Pseudo" in the price check settings.
 
-#### Properties
+### Weapons and armour
 
-![prop filters](/reference-images/weaponFilters.png)
+DPS and defences have their own rows. A label such as "Q 20%" means the app counted the value at that quality, because the trade site does the same.
 
-There are some "fake" pseudo like filter rows as well, these usually correspond to the weapon and equipment filters on the trade site.
-
-A slightly special case for these is elemental damage, which also has some selectors for changing what type of elemental damage it should filter on. This is done via a NOT filter on the trade site for other element damage, so will leave out some that have very minor amounts of elemental damage of other types. Right clicking a specific damage type will apply the NOT filters but not the number for elemental damage, simply filtering out those with other elemental damages w/o caring on how much elemental damage others have.
-
-![prop filters](/reference-images/elementalDamage.png)
+Elemental DPS lets you pick which elements to include. The trade site has no such filter, so the app excludes items with the other elements. Items with a small amount of another element are missing from the results. Right-click an element to exclude the others without asking for an amount of damage.
 
 ### Uniques
 
-![unique slider](/reference-images/uniqueSlider.png)
+![Price check of a unique item](/reference-images/UniqueCheck.png)
 
-Unique stats will have a slider underneath them to make it more intuitive what the range of the rolls that stat could have. Specific rolls that may be variable are also marked as "variants".
+With the numbers open, a bar below each stat shows the lowest and highest roll the unique can have, and where yours is.
 
-### Modified Number Notice
+## Cheapest sellers
 
-![quality](/reference-images/qualityNotice.png)
+The list shows five listings. **Show more** opens the rest. A question mark next to a price means the price comes from the name of a stash tab, not from the item itself.
 
-A marker will show next to filters whose values are modified by EE2, in the above showing that it has been increased to the 20% quality the trade site will add.
+The clock button chooses which sellers to include: instant buyout, online or offline.
 
-## Additional Filters/Info
+## Compare with a seller's item
 
-## Online Filters
+![A seller's crossbow compared with yours](/reference-images/CompareListing.png)
 
-## Trade Link
+Hover over a listing to see the item. When both items have a stat, the number next to it is the seller's value minus yours.
 
-## Search Results
+- Green means the seller's item is better.
+- Red means yours is better.
+- `=` means they are the same.
 
-## Rate Limit
+For some stats lower is better, such as reload time. The colour takes that into account, the sign does not.
+
+A stat without a number is only on the seller's item, or the app cannot tell the difference for certain. DPS and defences are compared at 20% quality.
+
+You can turn this off, or show it only while you hold Shift, in the price check settings.
+
+## Currency
+
+![Price check of a currency item](/reference-images/CurrencyCheck.png)
+
+For currency and other stackable items, the window lists bulk offers. Switch between offers in exalted, divine and chaos orbs above the list. If you have a stack, the price also shows what the whole stack is worth.
+
+## Trade link and rate limit
+
+**Trade** opens the same search on the trade site.
+
+The trade site limits how often anyone may search. When you reach the limit, the app shows a countdown and waits. If a search fails, use **Retry**, or **Browser** to open the trade site.

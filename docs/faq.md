@@ -34,7 +34,8 @@ title: FAQ
 
 - **Will my language be supported?**
 
-  Maybe, would need the app_i18n file to be translated to your language
+  The app reads items in English, Thai, Russian, Portuguese, French, German, Spanish, Korean, Japanese and Traditional Chinese.
+  Menus are fully translated in English and Thai, and partly in the others. To improve a translation, edit `renderer/public/data/<language>/app_i18n.json`
 
 - **I downloaded a zip with a bunch of files, but no .exe inside?**
 

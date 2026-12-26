@@ -3,7 +3,7 @@ import { defineConfig } from "vitepress";
 const BASE = "/Exiled-Exchange-2/";
 
 export default defineConfig({
-  title: "Exiled Exchange 2 Thai",
+  title: "Exiled Exchange 2 Plus",
   description: "App for price-checking items in Path of Exile 2",
   base: BASE,
   mpa: true,
@@ -55,10 +55,6 @@ export default defineConfig({
           {
             text: "Chat commands",
             link: "/chat-commands",
-          },
-          {
-            text: "OCR Guide",
-            link: "/ocr-guide",
           },
         ],
       },

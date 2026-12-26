@@ -22,12 +22,12 @@ title: Common issues
 
     Launch them later one at a time to identify **conflict**.
 
-6. Restart Exiled Exchange 2.
+6. Restart Exiled Exchange 2 Plus.
 
     *(don't forget to quit first, otherwise launching second instance will do nothing).*
 
-7. As last resort, go to Discord. But if you don't describe something specific about
-    your problem, **you will most likely be directed to this page**.
+7. As a last resort, [report the problem](https://github.com/Sup-Film/Exiled-Exchange-2/issues). Include the item text and the log,
+    and say what you expected to see.
 
 ---
 

@@ -13,12 +13,11 @@ The most up-to-date instructions can always be derived from CI:
 
 [.github/workflows/main.yml](./.github/workflows/main.yml)
 
-Here's what that looks like as of 2023-12-03.
+In short:
 
 ```shell
 cd renderer
 npm install
-npm run make-index-files
 npm run dev
 
 # In a second shell
@@ -39,7 +38,6 @@ npm run format
 ```shell
 cd renderer
 npm install
-npm run make-index-files
 npm run build
 
 cd ../main
@@ -52,15 +50,18 @@ CSC_NAME="Certificate name in Keychain" npm run package
 
 # How to release a build
 
+Releases come from the `master` branch of this repository. The app downloads updates from the newest published release, so a draft reaches nobody.
+
 1. Commit all changes
-2. Bump version in `main/package.json`
+2. Bump version in `main/package.json`, `README.md`, `docs/.vitepress/config.js` and `.github/ISSUE_TEMPLATE/bug-report.yml`, then run `python versionCheck.py`
 3. `npm i` in renderer & main (update `package-lock.json` with new version)
 4. `npm run build` in renderer & main
 5. Stage & commit bumped version
 6. `git push`
 7. `git tag vX.X.X`
 8. `git push origin vX.X.X`
-9. Open release page, create release with tag & title as text of tag & save as draft
+9. Run `npm run package` in main
+10. Create a release for the tag and upload the installer, its `.blockmap` and `latest.yml` from `main/dist`. The installer name must match the name in `latest.yml`, with dashes instead of spaces
 
 # How to build yourself
 

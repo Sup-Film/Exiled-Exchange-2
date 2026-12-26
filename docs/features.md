@@ -10,6 +10,10 @@ title: Features
 
 ![Rare Item](/reference-images/RareCheck.png)
 
+#### Compare with a seller's item
+
+![A seller's item compared with yours](/reference-images/CompareListing.png)
+
 #### Unique Item
 
 ![Unique Item](/reference-images/UniqueCheck.png)

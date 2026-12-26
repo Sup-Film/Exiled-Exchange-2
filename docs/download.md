@@ -21,7 +21,7 @@ warnings on Windows to open it.{:.text-sm}
 
 No Administrator rights required, but\
 ⚠ **If you run PoE client as Admin, OS security boundaries take effect.
-In order for Exiled Exchange 2 to have access to the PoE window, it must be started with Administrator rights.**
+In order for Exiled Exchange 2 Plus to have access to the PoE window, it must be started with Administrator rights.**
 
 ❌ **Not compatible with "GeForce Now" or any other cloud gaming service that do not forward clipboard data.**
 
@@ -33,7 +33,7 @@ In order for Exiled Exchange 2 to have access to the PoE window, it must be star
 
 1. Download latest release from above
 2. Run installer
-3. Run Exiled Exchange 2
+3. Run Exiled Exchange 2 Plus
 4. Launch PoE2 to generate correct files
 5. Quit PoE2 and EE2 after seeing the banner popup that EE2 loaded
 6. Copy `apt-data` from `%APPDATA%\awakened-poe-trade` to `%APPDATA%\exiled-exchange-2` to copy your previous settings
@@ -41,4 +41,4 @@ In order for Exiled Exchange 2 to have access to the PoE window, it must be star
   - `%APPDATA%\exiled-exchange-2\apt-data\`
     - `config.json`
 7. **IMPORTANT:** Edit `config.json` and change the value of "windowTitle": "Path of Exile" to instead be "Path of Exile 2", otherwise it will open only for poe1
-8. Start Exiled Exchange 2 and PoE2
+8. Start Exiled Exchange 2 Plus and PoE2
